@@ -1,0 +1,22 @@
+# Gradle & Android Build Outputs
+.gradle/
+build/
+app/build/
+*/build/
+captures/
+output/
+
+# Local & IDE Files
+local.properties
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Release Keystores & Signing Secrets (NEVER COMMIT)
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+release-key/

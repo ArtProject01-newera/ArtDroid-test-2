@@ -1,0 +1,6 @@
+{
+  "name": "ArtDroid Launcher",
+  "description": "Android Native Windows 11-inspired Home Launcher source repository, project inspector, and GitHub-ready ZIP exporter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

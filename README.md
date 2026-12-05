@@ -1,11 +1,18 @@
-<div align="center">
+# ArtDroid Launcher — Windows Edition
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+**YOUR PHONE. YOUR DESKTOP. YOUR WORLD.**
 
-  <h1>Built with AI Studio</h2>
+This repository contains the complete native Android Home Launcher project inside [`ArtDroid-Launcher/`](./ArtDroid-Launcher/README.md), along with the root GitHub Actions APK build workflow in [`.github/workflows/android-build.yml`](./.github/workflows/android-build.yml).
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Quick Links
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+- **Android Project Documentation & Setup**: [`ArtDroid-Launcher/README.md`](./ArtDroid-Launcher/README.md)
+- **GitHub Actions APK Builder**: [`.github/workflows/android-build.yml`](./.github/workflows/android-build.yml)
+- **License**: [`ArtDroid-Launcher/LICENSE`](./ArtDroid-Launcher/LICENSE)
 
-</div>
+## Automated APK Build
+
+Every push to `main`, pull request to `main`, or manual trigger in the **Actions** tab compiles `ArtDroid-Launcher` and uploads:
+
+- `ArtDroid-Debug-APK` (`ArtDroid-Launcher/app/build/outputs/apk/debug/*.apk`)
+- `ArtDroid-Release-APK` (`ArtDroid-Launcher/app/build/outputs/apk/release/*.apk`)

@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/fluent_surface_card"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Control Center"
+        android:textColor="@color/fluent_text_primary"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/btnWifiTile"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_fluent_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Wi-Fi" android:textColor="@color/fluent_text_primary" android:textStyle="bold" />
+            <TextView android:id="@+id/tvWifiStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Checking..." android:textColor="@color/fluent_text_secondary" android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnBluetoothTile"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_fluent_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Bluetooth" android:textColor="@color/fluent_text_primary" android:textStyle="bold" />
+            <TextView android:id="@+id/tvBluetoothStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Settings" android:textColor="@color/fluent_text_secondary" android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/btnAirplaneTile"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_fluent_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Airplane Mode" android:textColor="@color/fluent_text_primary" android:textStyle="bold" />
+            <TextView android:id="@+id/tvAirplaneStatus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Off" android:textColor="@color/fluent_text_secondary" android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnBatteryTile"
+            android:layout_width="0dp"
+            android:layout_height="72dp"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_fluent_input"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Battery" android:textColor="@color/fluent_text_primary" android:textStyle="bold" />
+            <TextView android:id="@+id/tvBatterySummary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:textColor="@color/fluent_text_secondary" android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Volume Slider -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Media Volume"
+            android:textColor="@color/fluent_text_primary"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/seekVolume"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/tvVolumePercent"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:text="50%"
+            android:textColor="@color/fluent_text_secondary"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- Brightness & Sound / Network Shortcuts -->
+    <LinearLayout
+        android:id="@+id/btnBrightnessTile"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_fluent_input"
+        android:clickable="true"
+        android:focusable="true"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Display Brightness" android:textColor="@color/fluent_text_primary" android:textStyle="bold" />
+        <TextView android:id="@+id/tvBrightnessSummary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Open Display settings" android:textColor="@color/fluent_text_secondary" android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="horizontal">
+
+        <Button android:id="@+id/btnSoundSettingsTile" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="Sound" android:textSize="11sp" />
+        <Button android:id="@+id/btnNetworkSettingsTile" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:layout_weight="1" android:text="Network" android:textSize="11sp" />
+        <Button android:id="@+id/btnSystemSettings" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:layout_weight="1" android:text="Android" android:textSize="11sp" />
+        <Button android:id="@+id/btnArtDroidSettings" android:layout_width="0dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:layout_weight="1" android:text="Settings" android:textSize="11sp" />
+    </LinearLayout>
+
+</LinearLayout>

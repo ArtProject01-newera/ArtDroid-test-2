@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ArtDroid Launcher</string>
+    <string name="app_slogan">YOUR PHONE. YOUR DESKTOP. YOUR WORLD.</string>
+    <string name="notification_listener_label">ArtDroid Notification Center</string>
+    <string name="status_default_home_active">Active · ArtDroid is your default Home Launcher</string>
+    <string name="status_default_home_inactive">Not Set · Tap below to choose ArtDroid as default Home</string>
+    <string name="action_set_default_home">Set as Default Home Launcher</string>
+    <string name="action_change_home_settings">Change Default Home Settings</string>
+    <string name="choose_home_title">Select Home Launcher</string>
+    <string name="home_settings_fallback_hint">Open Android Settings > Apps > Default Apps > Home App and choose ArtDroid Launcher.</string>
+    <string name="notif_access_granted">Enabled · Live notifications active</string>
+    <string name="notif_access_needed">Optional · Enable Notification Access to view alerts in Notification Center</string>
+</resources>

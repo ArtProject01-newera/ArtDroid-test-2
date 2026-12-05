@@ -5,14 +5,12 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.BatteryManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -99,7 +97,14 @@ class TaskbarView @JvmOverloads constructor(
     }
 
     fun submitPinnedApps(apps: List<AppInfo>) {
-        pinnedAdapter.submitList(apps.take(4))
+        val maxPinned = if (CompatHelper.isTablet(context)) 6 else 4
+        pinnedAdapter.submitList(apps.take(maxPinned))
+    }
+
+    fun applyResponsiveSizing() {
+        val screenWidthDp = resources.configuration.screenWidthDp
+        val isUltraCompact = screenWidthDp in 1..359
+        binding.btnRecentApps.visibility = if (isUltraCompact) View.GONE else View.VISIBLE
     }
 
     fun applySettings(settings: LauncherSettings) {
@@ -169,26 +174,13 @@ class TaskbarView @JvmOverloads constructor(
         val pct = if (level >= 0 && scale > 0) (level * 100) / scale else 0
         binding.tvBatteryPct.text = "$pct%"
 
-        // Network connectivity
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val online = if (cm == null) {
-            false
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-            caps != null && (
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ||
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ||
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
-                )
-        } else {
-            @Suppress("DEPRECATION")
-            cm.activeNetworkInfo?.isConnected == true
-        }
+        val (online, _) = CompatHelper.getNetworkStatusLabel(context)
         binding.ivNetworkState.alpha = if (online) 1.0f else 0.4f
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        applyResponsiveSizing()
         updateClockAndTray()
         clockHandler.postDelayed(clockTick, 15_000L)
     }

@@ -6,22 +6,22 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.os.BatteryManager
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -89,6 +89,7 @@ class DesktopActivity : AppCompatActivity() {
             }
         })
 
+        setupEdgeToEdgeInsets()
         setupDesktopGrid()
         setupWidgetsRail()
         setupTaskbar()
@@ -96,11 +97,46 @@ class DesktopActivity : AppCompatActivity() {
         observeViewModel()
     }
 
+    private fun setupEdgeToEdgeInsets() {
+        val density = resources.displayMetrics.density
+        val baseTopMargin = (10 * density).toInt()
+        val baseBottomMargin = (12 * density).toInt()
+        val baseSideMargin = (10 * density).toInt()
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.desktopCanvas) { _, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            (binding.desktopTopBar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                lp.topMargin = baseTopMargin + insets.top
+                lp.leftMargin = (14 * density).toInt() + insets.left
+                lp.rightMargin = (14 * density).toInt() + insets.right
+                binding.desktopTopBar.layoutParams = lp
+            }
+            (binding.taskbarView.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                lp.bottomMargin = baseBottomMargin + insets.bottom
+                lp.leftMargin = baseSideMargin + insets.left
+                lp.rightMargin = baseSideMargin + insets.right
+                binding.taskbarView.layoutParams = lp
+            }
+            (binding.btnShowHiddenTaskbar.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
+                lp.bottomMargin = baseBottomMargin + insets.bottom
+                binding.btnShowHiddenTaskbar.layoutParams = lp
+            }
+            windowInsets
+        }
+        ViewCompat.requestApplyInsets(binding.desktopCanvas)
+    }
+
     override fun onResume() {
         super.onResume()
         viewModel.reloadSettings()
         viewModel.refreshInstalledApps()
-        registerReceiver(batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        CompatHelper.registerLocalReceiver(
+            this,
+            batteryReceiver,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        )
         handler.post(statusTick)
     }
 
@@ -114,18 +150,11 @@ class DesktopActivity : AppCompatActivity() {
         super.onConfigurationChanged(newConfig)
         currentGridColumns = computeGridColumns()
         (binding.rvDesktopIcons.layoutManager as? GridLayoutManager)?.spanCount = currentGridColumns
+        binding.taskbarView.applyResponsiveSizing()
     }
 
-    private fun computeGridColumns(): Int {
-        val swDp = resources.configuration.smallestScreenWidthDp
-        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        return when {
-            swDp >= 600 && isLandscape -> 7
-            swDp >= 600 -> 5
-            isLandscape -> 6
-            else -> 4
-        }
-    }
+    private fun computeGridColumns(): Int =
+        CompatHelper.computeResponsiveColumns(resources.configuration, ResponsiveGridKind.DESKTOP)
 
     private fun setupDesktopGrid() {
         currentGridColumns = computeGridColumns()
@@ -187,7 +216,7 @@ class DesktopActivity : AppCompatActivity() {
             onStart = {
                 startActivity(Intent(this, StartMenuActivity::class.java))
                 if (viewModel.settings.value?.animationsEnabled == true) {
-                    overridePendingTransition(R.anim.slide_up_in, R.anim.fade_out)
+                    CompatHelper.applyOpenTransition(this, R.anim.slide_up_in, R.anim.fade_out)
                 }
             },
             onSearch = {
@@ -384,7 +413,11 @@ class DesktopActivity : AppCompatActivity() {
                 viewModel.repository.openAppDetails(app.packageName)
             }
         )
-        dialogBinding.rvFolderApps.layoutManager = GridLayoutManager(this, 3)
+        val folderColumns = CompatHelper.computeResponsiveColumns(
+            resources.configuration,
+            ResponsiveGridKind.FOLDER_DIALOG
+        )
+        dialogBinding.rvFolderApps.layoutManager = GridLayoutManager(this, folderColumns)
         dialogBinding.rvFolderApps.adapter = adapter
         adapter.submitList(folderApps)
 
@@ -491,22 +524,7 @@ class DesktopActivity : AppCompatActivity() {
             status == BatteryManager.BATTERY_STATUS_FULL
         binding.tvDesktopBattery.text = if (charging) "Battery $pct% (Charging)" else "Battery $pct%"
 
-        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val netText = if (cm == null) {
-            "Offline"
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-            when {
-                caps == null -> "Offline"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                else -> "Online"
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            if (cm.activeNetworkInfo?.isConnected == true) "Connected" else "Offline"
-        }
+        val (_, netText) = CompatHelper.getNetworkStatusLabel(this)
 
         val am = getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val memInfo = ActivityManager.MemoryInfo()

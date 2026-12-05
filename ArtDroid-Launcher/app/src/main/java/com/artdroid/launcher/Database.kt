@@ -233,6 +233,12 @@ class SettingsPreferences(context: Context) {
         prefs.edit().putString(KEY_SAF_TREE_URI, uriString).apply()
     }
 
+    fun hasInitializedLowRamDefault(): Boolean = prefs.getBoolean(KEY_LOW_RAM_INITIALIZED, false)
+
+    fun markLowRamInitialized() {
+        prefs.edit().putBoolean(KEY_LOW_RAM_INITIALIZED, true).apply()
+    }
+
     companion object {
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_ACCENT_COLOR = "accent_color"
@@ -246,6 +252,7 @@ class SettingsPreferences(context: Context) {
         private const val KEY_ANIMATIONS = "animations_enabled"
         private const val KEY_BLUR_EFFECTS = "blur_effects_enabled"
         private const val KEY_LOW_RAM_MODE = "low_ram_mode"
+        private const val KEY_LOW_RAM_INITIALIZED = "low_ram_initialized"
         private const val KEY_WALLPAPER_KEY = "wallpaper_key"
         private const val KEY_CUSTOM_WALLPAPER_URI = "custom_wallpaper_uri"
         private const val KEY_USER_PROFILE_NAME = "user_profile_name"

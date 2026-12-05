@@ -32,8 +32,10 @@ class AppRepository(private val context: Context) {
     private val widgetDao = database.widgetDao()
     private val pm: PackageManager = context.packageManager
 
-    // Memory-conscious icon cache (max 96 icons) to prevent OOM on 2GB RAM Android 5+ devices
-    private val iconCache = LruCache<String, Drawable>(96)
+    // Memory-conscious icon cache to prevent OOM on low-RAM Android 5+ devices
+    private val iconCache = LruCache<String, Drawable>(
+        if (ThemeManager.isLowRamDevice(context)) 40 else 96
+    )
 
     suspend fun getInstalledApps(forceRefreshIcons: Boolean = false): List<AppInfo> =
         withContext(Dispatchers.IO) {

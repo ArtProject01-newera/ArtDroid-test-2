@@ -3,6 +3,7 @@ package com.artdroid.launcher
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 
 /**
  * Ensures ArtDroid Launcher preferences and seed state are verified on device boot.
@@ -11,7 +12,9 @@ import android.content.Intent
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         val action = intent?.action ?: return
-        if (action == Intent.ACTION_BOOT_COMPLETED || action == Intent.ACTION_LOCKED_BOOT_COMPLETED) {
+        val isLockedBoot = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+            action == Intent.ACTION_LOCKED_BOOT_COMPLETED
+        if (action == Intent.ACTION_BOOT_COMPLETED || isLockedBoot) {
             val prefs = SettingsPreferences(context)
             ThemeManager.applyTheme(prefs.load())
         }

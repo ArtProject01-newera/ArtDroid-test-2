@@ -47,13 +47,17 @@ object ThemeManager {
     }
 
     fun autoDetectLowRamSettings(context: Context, prefs: SettingsPreferences) {
-        val current = prefs.load()
-        if (!current.lowRamMode && isLowRamDevice(context)) {
+        if (prefs.hasInitializedLowRamDefault()) return
+        prefs.markLowRamInitialized()
+
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val isAndroidGoOrVeryLowRam = activityManager?.isLowRamDevice == true
+        if (isLowRamDevice(context)) {
             prefs.update {
                 it.copy(
                     lowRamMode = true,
                     blurEffectsEnabled = false,
-                    animationsEnabled = true
+                    animationsEnabled = !isAndroidGoOrVeryLowRam
                 )
             }
         }

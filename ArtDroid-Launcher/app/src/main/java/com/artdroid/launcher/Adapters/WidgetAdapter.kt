@@ -69,6 +69,8 @@ class WidgetAdapter(
             binding.tvWidgetHeader.text = item.title
             binding.layoutMediaActions.visibility = View.GONE
             binding.btnWidgetAction.visibility = View.GONE
+            binding.root.setOnClickListener(null)
+            binding.root.isClickable = false
 
             when (item.widgetType) {
                 WidgetType.DIGITAL_CLOCK -> {
@@ -137,8 +139,10 @@ class WidgetAdapter(
         private fun sendMediaKey(keyCode: Int) {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
             val eventTime = SystemClock.uptimeMillis()
-            audioManager.dispatchMediaKeyEvent(KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, keyCode, 0))
-            audioManager.dispatchMediaKeyEvent(KeyEvent(eventTime, eventTime, KeyEvent.ACTION_UP, keyCode, 0))
+            runCatching {
+                audioManager.dispatchMediaKeyEvent(KeyEvent(eventTime, eventTime, KeyEvent.ACTION_DOWN, keyCode, 0))
+                audioManager.dispatchMediaKeyEvent(KeyEvent(eventTime, eventTime, KeyEvent.ACTION_UP, keyCode, 0))
+            }
         }
     }
 }

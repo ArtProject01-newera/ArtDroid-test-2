@@ -26,7 +26,7 @@ class LauncherActivity : AppCompatActivity() {
             flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP
         }
         startActivity(desktopIntent)
-        overridePendingTransition(0, 0)
+        CompatHelper.applyOpenTransition(this, 0, 0)
         finish()
     }
 }

@@ -34,6 +34,7 @@ class AppDrawerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAppDrawerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        CompatHelper.applySystemBarInsetsPadding(binding.root)
 
         setupRecyclerViews()
         setupControls()
@@ -44,9 +45,17 @@ class AppDrawerActivity : AppCompatActivity() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val span = CompatHelper.computeResponsiveColumns(newConfig, ResponsiveGridKind.APP_DRAWER)
+        (binding.rvDrawerAllApps.layoutManager as? GridLayoutManager)?.spanCount = span
+    }
+
     private fun setupRecyclerViews() {
-        val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val span = if (isLandscape) 6 else 4
+        val span = CompatHelper.computeResponsiveColumns(
+            resources.configuration,
+            ResponsiveGridKind.APP_DRAWER
+        )
 
         allAppsAdapter = AppListAdapter(
             isCompactGrid = true,

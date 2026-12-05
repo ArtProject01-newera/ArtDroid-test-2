@@ -57,6 +57,7 @@ class SettingsActivity : AppCompatActivity() {
     private val viewModel: SettingsViewModel by viewModels()
     private lateinit var wallpaperAdapter: WallpaperAdapter
     private var activeCategory = SettingsCategory.PERSONALIZATION
+    private var isBindingState = false
 
     private val pickWallpaperLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -70,6 +71,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        CompatHelper.applySystemBarInsetsPadding(binding.root)
 
         setupCategoryNavigation()
         setupPersonalizationControls()
@@ -118,7 +120,10 @@ class SettingsActivity : AppCompatActivity() {
         wallpaperAdapter.submitList(WallpaperManager.PRESETS)
 
         binding.btnPickCustomWallpaper.setOnClickListener {
-            pickWallpaperLauncher.launch("image/*")
+            runCatching { pickWallpaperLauncher.launch("image/*") }
+                .onFailure {
+                    Toast.makeText(this, "No image picker available on this device", Toast.LENGTH_SHORT).show()
+                }
         }
 
         binding.btnApplySystemWallpaper.setOnClickListener {
@@ -152,13 +157,13 @@ class SettingsActivity : AppCompatActivity() {
         })
 
         binding.switchTaskbarRounded.setOnCheckedChangeListener { _, checked ->
-            viewModel.setTaskbarRounded(checked)
+            if (!isBindingState) viewModel.setTaskbarRounded(checked)
         }
         binding.switchTaskbarCompact.setOnCheckedChangeListener { _, checked ->
-            viewModel.setTaskbarCompact(checked)
+            if (!isBindingState) viewModel.setTaskbarCompact(checked)
         }
         binding.switchTaskbarAutoHide.setOnCheckedChangeListener { _, checked ->
-            viewModel.setTaskbarAutoHide(checked)
+            if (!isBindingState) viewModel.setTaskbarAutoHide(checked)
         }
 
         // Icon size
@@ -173,13 +178,13 @@ class SettingsActivity : AppCompatActivity() {
 
         // Performance & Animations
         binding.switchAnimations.setOnCheckedChangeListener { _, checked ->
-            viewModel.setAnimationsEnabled(checked)
+            if (!isBindingState) viewModel.setAnimationsEnabled(checked)
         }
         binding.switchBlurEffects.setOnCheckedChangeListener { _, checked ->
-            viewModel.setBlurEnabled(checked)
+            if (!isBindingState) viewModel.setBlurEnabled(checked)
         }
         binding.switchLowRamMode.setOnCheckedChangeListener { _, checked ->
-            viewModel.setLowRamMode(checked)
+            if (!isBindingState) viewModel.setLowRamMode(checked)
         }
 
         binding.btnEditProfileName.setOnClickListener {
@@ -241,6 +246,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun bindSettingsState(s: LauncherSettings) {
+        isBindingState = true
         wallpaperAdapter.setSelectedKey(if (s.customWallpaperUri == null) s.wallpaperKey else "")
         binding.seekTaskbarOpacity.progress = s.taskbarOpacityPercent
         binding.tvTaskbarOpacityValue.text = "${s.taskbarOpacityPercent}%"
@@ -252,6 +258,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.switchBlurEffects.isChecked = s.blurEffectsEnabled
         binding.switchLowRamMode.isChecked = s.lowRamMode
         binding.tvProfileSummary.text = "Profile: ${s.userProfileName} · Accent ${s.accentColorHex}"
+        isBindingState = false
     }
 
     private fun renderCategoryDetail(category: SettingsCategory) {
@@ -301,7 +308,8 @@ class SettingsActivity : AppCompatActivity() {
                 val temp = (batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0) / 10.0
                 binding.tvDetailBody.text = "Charge Level: $pct%\nTemperature: ${temp}°C"
                 configureSystemActionButton("Open Battery Saver Settings") {
-                    safeSystemIntent(Settings.ACTION_BATTERY_SAVER_SETTINGS)
+                    runCatching { startActivity(CompatHelper.createBatterySettingsIntent()) }
+                        .onFailure { safeSystemIntent(Settings.ACTION_SETTINGS) }
                 }
             }
             SettingsCategory.STORAGE -> {

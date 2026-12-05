@@ -50,15 +50,13 @@ object WallpaperManager {
     )
 
     fun applyWallpaperToView(context: Context, imageView: ImageView, settings: LauncherSettings) {
+        val reqW = if (settings.lowRamMode) 720 else 1280
+        val reqH = if (settings.lowRamMode) 1280 else 1920
         val customPath = settings.customWallpaperUri
         if (!customPath.isNullOrBlank()) {
             val file = File(customPath)
             if (file.exists()) {
-                val bitmap = decodeSampledBitmapFromFile(
-                    file.absolutePath,
-                    if (settings.lowRamMode) 720 else 1280,
-                    if (settings.lowRamMode) 1280 else 1920
-                )
+                val bitmap = decodeSampledBitmapFromFile(file.absolutePath, reqW, reqH, settings.lowRamMode)
                 if (bitmap != null) {
                     imageView.setImageBitmap(bitmap)
                     return
@@ -67,13 +65,20 @@ object WallpaperManager {
         }
 
         val preset = PRESETS.find { it.key == settings.wallpaperKey } ?: PRESETS.first()
+        if (settings.lowRamMode) {
+            val sampledPreset = decodeSampledBitmapFromResource(context, preset.drawableResId, reqW, reqH)
+            if (sampledPreset != null) {
+                imageView.setImageBitmap(sampledPreset)
+                return
+            }
+        }
         val drawable: Drawable? = ContextCompat.getDrawable(context, preset.drawableResId)
         imageView.setImageDrawable(drawable)
     }
 
     /**
-     * Imports a user-picked image URI, crops it center-fit to screen aspect ratio,
-     * downscales for memory safety (especially in Low RAM Mode), and persists locally.
+     * Imports a user-picked image URI using 2-pass bounds sampling so large camera photos
+     * never trigger OutOfMemoryError on low-RAM Android 5.0+ devices.
      */
     suspend fun saveCustomWallpaperFromUri(
         context: Context,
@@ -82,9 +87,8 @@ object WallpaperManager {
     ): String? = withContext(Dispatchers.IO) {
         runCatching {
             val maxDim = if (lowRamMode) 1280 else 1920
-            val rawBitmap = context.contentResolver.openInputStream(sourceUri)?.use { stream ->
-                BitmapFactory.decodeStream(stream)
-            } ?: return@withContext null
+            val rawBitmap = decodeSampledBitmapFromUri(context, sourceUri, maxDim, maxDim, lowRamMode)
+                ?: return@withContext null
 
             val cropped = centerCropToMaxDimension(rawBitmap, maxDim)
             if (cropped !== rawBitmap) {
@@ -94,7 +98,7 @@ object WallpaperManager {
             val dir = File(context.filesDir, "wallpapers").apply { mkdirs() }
             val outFile = File(dir, "custom_desktop_wallpaper.jpg")
             FileOutputStream(outFile).use { fos ->
-                cropped.compress(Bitmap.CompressFormat.JPEG, 88, fos)
+                cropped.compress(Bitmap.CompressFormat.JPEG, if (lowRamMode) 82 else 88, fos)
             }
             cropped.recycle()
             outFile.absolutePath
@@ -105,9 +109,12 @@ object WallpaperManager {
         withContext(Dispatchers.IO) {
             runCatching {
                 val sysManager = SystemWallpaperManager.getInstance(context)
+                val maxW = if (settings.lowRamMode) 1080 else 1920
+                val maxH = if (settings.lowRamMode) 1920 else 2560
                 val customPath = settings.customWallpaperUri
                 if (!customPath.isNullOrBlank() && File(customPath).exists()) {
-                    val bmp = BitmapFactory.decodeFile(customPath) ?: return@withContext false
+                    val bmp = decodeSampledBitmapFromFile(customPath, maxW, maxH, settings.lowRamMode)
+                        ?: return@withContext false
                     sysManager.setBitmap(bmp)
                     bmp.recycle()
                 } else {
@@ -129,15 +136,57 @@ object WallpaperManager {
         val scale = minOf(maxDim.toFloat() / width.coerceAtLeast(1), maxDim.toFloat() / height.coerceAtLeast(1), 1f)
         val targetW = (width * scale).toInt().coerceAtLeast(1)
         val targetH = (height * scale).toInt().coerceAtLeast(1)
+        if (targetW == width && targetH == height) return src
         return Bitmap.createScaledBitmap(src, targetW, targetH, true)
     }
 
-    private fun decodeSampledBitmapFromFile(path: String, reqWidth: Int, reqHeight: Int): Bitmap? {
+    private fun decodeSampledBitmapFromUri(
+        context: Context,
+        uri: Uri,
+        reqWidth: Int,
+        reqHeight: Int,
+        lowRamMode: Boolean
+    ): Bitmap? {
+        val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, boundsOpts)
+        } ?: return null
+
+        val decodeOpts = BitmapFactory.Options().apply {
+            inSampleSize = calculateInSampleSize(boundsOpts, reqWidth, reqHeight)
+            inJustDecodeBounds = false
+            inPreferredConfig = if (lowRamMode) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
+        }
+        return context.contentResolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, decodeOpts)
+        }
+    }
+
+    private fun decodeSampledBitmapFromResource(
+        context: Context,
+        resId: Int,
+        reqWidth: Int,
+        reqHeight: Int
+    ): Bitmap? {
+        val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeResource(context.resources, resId, options)
+        options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight)
+        options.inJustDecodeBounds = false
+        options.inPreferredConfig = Bitmap.Config.RGB_565
+        return BitmapFactory.decodeResource(context.resources, resId, options)
+    }
+
+    private fun decodeSampledBitmapFromFile(
+        path: String,
+        reqWidth: Int,
+        reqHeight: Int,
+        lowRamMode: Boolean = true
+    ): Bitmap? {
         val options = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeFile(path, options)
         options.inSampleSize = calculateInSampleSize(options, reqWidth, reqHeight)
         options.inJustDecodeBounds = false
-        options.inPreferredConfig = Bitmap.Config.RGB_565
+        options.inPreferredConfig = if (lowRamMode) Bitmap.Config.RGB_565 else Bitmap.Config.ARGB_8888
         return BitmapFactory.decodeFile(path, options)
     }
 

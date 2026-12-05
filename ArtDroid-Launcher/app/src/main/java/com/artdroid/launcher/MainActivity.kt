@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        CompatHelper.applySystemBarInsetsPadding(binding.root)
 
         binding.btnSetDefaultHome.setOnClickListener {
             requestDefaultHomeLauncher()
@@ -101,8 +102,11 @@ class MainActivity : AppCompatActivity() {
             val roleManager = getSystemService(RoleManager::class.java)
             if (roleManager != null && roleManager.isRoleAvailable(RoleManager.ROLE_HOME)) {
                 if (!roleManager.isRoleHeld(RoleManager.ROLE_HOME)) {
-                    roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
-                    return
+                    val launched = runCatching {
+                        roleLauncher.launch(roleManager.createRequestRoleIntent(RoleManager.ROLE_HOME))
+                        true
+                    }.getOrDefault(false)
+                    if (launched) return
                 }
             }
         }

@@ -32,9 +32,10 @@ class ArtDroidApplication : Application() {
         appRepository.clearIconCache()
     }
 
+    @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= TRIM_MEMORY_RUNNING_LOW) {
+        if (level >= TRIM_MEMORY_RUNNING_LOW || level >= TRIM_MEMORY_BACKGROUND) {
             appRepository.clearIconCache()
         }
     }

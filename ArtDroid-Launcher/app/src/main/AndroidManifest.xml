@@ -82,28 +82,28 @@
         <!-- Windows 11 Start Menu Overlay Activity -->
         <activity
             android:name=".StartMenuActivity"
-            android:configChanges="orientation|screenSize|screenLayout"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.ArtDroidLauncher.Overlay" />
 
         <!-- Full Application Drawer Activity -->
         <activity
             android:name=".AppDrawerActivity"
-            android:configChanges="orientation|screenSize|screenLayout"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.ArtDroidLauncher" />
 
         <!-- Windows-style File Explorer Activity -->
         <activity
             android:name=".FileExplorerActivity"
-            android:configChanges="orientation|screenSize|screenLayout"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.ArtDroidLauncher" />
 
         <!-- ArtDroid Windows Settings Activity -->
         <activity
             android:name=".SettingsActivity"
-            android:configChanges="orientation|screenSize|screenLayout"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:exported="false"
             android:theme="@style/Theme.ArtDroidLauncher" />
 

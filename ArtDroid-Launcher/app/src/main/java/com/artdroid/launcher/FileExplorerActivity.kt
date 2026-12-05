@@ -3,6 +3,7 @@ package com.artdroid.launcher
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
@@ -59,6 +60,7 @@ class FileExplorerActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityFileExplorerBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        CompatHelper.applySystemBarInsetsPadding(binding.root)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -74,15 +76,29 @@ class FileExplorerActivity : AppCompatActivity() {
         ensureStoragePermissionIfApplicable()
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        if (isGridView) {
+            val cols = CompatHelper.computeResponsiveColumns(newConfig, ResponsiveGridKind.FILE_EXPLORER)
+            (binding.rvExplorerFiles.layoutManager as? GridLayoutManager)?.spanCount = cols
+        }
+    }
+
     private fun ensureStoragePermissionIfApplicable() {
-        val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            arrayOf(
+        val perms = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
                 Manifest.permission.READ_MEDIA_IMAGES,
                 Manifest.permission.READ_MEDIA_VIDEO,
                 Manifest.permission.READ_MEDIA_AUDIO
             )
-        } else {
-            arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+            Build.VERSION.SDK_INT in Build.VERSION_CODES.M..Build.VERSION_CODES.P -> arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE
+            )
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.M -> arrayOf(
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            )
+            else -> emptyArray()
         }
 
         val missing = perms.filter {
@@ -112,7 +128,11 @@ class FileExplorerActivity : AppCompatActivity() {
     private fun applyLayoutManager() {
         adapter.setGridMode(isGridView)
         binding.rvExplorerFiles.layoutManager = if (isGridView) {
-            GridLayoutManager(this, 3)
+            val cols = CompatHelper.computeResponsiveColumns(
+                resources.configuration,
+                ResponsiveGridKind.FILE_EXPLORER
+            )
+            GridLayoutManager(this, cols)
         } else {
             LinearLayoutManager(this)
         }
@@ -129,7 +149,7 @@ class FileExplorerActivity : AppCompatActivity() {
         }
 
         binding.btnAuthorizeSaf.setOnClickListener {
-            openTreeLauncher.launch(null)
+            launchSafFolderPicker()
         }
 
         binding.btnNewFolder.setOnClickListener {
@@ -175,8 +195,22 @@ class FileExplorerActivity : AppCompatActivity() {
         viewModel.needsSafPrompt.observe(this) { needed ->
             if (needed) {
                 viewModel.clearStatusMessage()
-                openTreeLauncher.launch(null)
+                launchSafFolderPicker()
             }
+        }
+    }
+
+    private fun launchSafFolderPicker() {
+        val launched = runCatching {
+            openTreeLauncher.launch(null)
+            true
+        }.getOrDefault(false)
+        if (!launched) {
+            Toast.makeText(
+                this,
+                "Folder picker is unavailable on this Android build.",
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 

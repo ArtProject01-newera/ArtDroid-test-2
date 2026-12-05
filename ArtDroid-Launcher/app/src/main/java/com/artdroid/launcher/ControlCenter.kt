@@ -6,8 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.media.AudioManager
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.os.Build
@@ -66,7 +64,7 @@ object ControlCenter {
         }
 
         binding.btnBatteryTile.setOnClickListener {
-            safeLaunchSettings(context, Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
+            safeLaunchSettings(context, CompatHelper.createBatterySettingsIntent())
         }
 
         binding.btnNetworkSettingsTile.setOnClickListener {
@@ -91,25 +89,7 @@ object ControlCenter {
             wm?.isWifiEnabled == true
         }.getOrDefault(false)
 
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        val connectedLabel = if (cm == null) {
-            "Unavailable"
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            val network = cm.activeNetwork
-            val caps = cm.getNetworkCapabilities(network)
-            when {
-                caps == null -> "Offline"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi Connected"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile Data"
-                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
-                else -> "Connected"
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            val info = cm.activeNetworkInfo
-            if (info?.isConnected == true) info.typeName ?: "Connected" else "Offline"
-        }
-
+        val (_, connectedLabel) = CompatHelper.getNetworkStatusLabel(context)
         binding.tvWifiStatus.text = if (wifiEnabled) connectedLabel else "Wi-Fi Off ($connectedLabel)"
     }
 

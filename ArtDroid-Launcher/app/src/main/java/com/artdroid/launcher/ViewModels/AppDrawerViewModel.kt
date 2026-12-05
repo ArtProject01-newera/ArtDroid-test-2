@@ -10,6 +10,7 @@ import com.artdroid.launcher.ArtDroidDatabase
 import com.artdroid.launcher.Models.AppInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 enum class AppSortOrder {
     ALPHABETICAL,
@@ -100,7 +101,9 @@ class AppDrawerViewModel(application: Application) : AndroidViewModel(applicatio
         viewModelScope.launch(Dispatchers.IO) {
             val existing = desktopDao.getAll().filter { it.packageName == appInfo.packageName }
             existing.forEach { desktopDao.delete(it) }
-            loadApps()
+            withContext(Dispatchers.Main) {
+                loadApps()
+            }
         }
     }
 

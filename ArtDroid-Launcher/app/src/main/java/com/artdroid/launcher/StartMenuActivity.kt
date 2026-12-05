@@ -1,11 +1,13 @@
 package com.artdroid.launcher
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.ViewGroup
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -46,9 +48,26 @@ class StartMenuActivity : AppCompatActivity() {
             .joinToString("")
             .ifEmpty { "AD" }
 
+        CompatHelper.applySystemBarInsetsPadding(binding.startBackdrop)
+        applyResponsiveCardWidth()
         setupAdapters()
         setupControls()
         loadApplications()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        applyResponsiveCardWidth()
+        val pinnedCols = CompatHelper.computeResponsiveColumns(newConfig, ResponsiveGridKind.START_PINNED)
+        (binding.rvStartPinned.layoutManager as? GridLayoutManager)?.spanCount = pinnedCols
+    }
+
+    private fun applyResponsiveCardWidth() {
+        val density = resources.displayMetrics.density
+        val isWide = resources.configuration.screenWidthDp >= 600
+        val lp = binding.startPanelCard.layoutParams
+        lp.width = if (isWide) (560 * density).toInt() else ViewGroup.LayoutParams.MATCH_PARENT
+        binding.startPanelCard.layoutParams = lp
     }
 
     private fun setupAdapters() {
@@ -63,7 +82,11 @@ class StartMenuActivity : AppCompatActivity() {
             onAppLongClick = { showAppContextMenu(it) }
         )
 
-        binding.rvStartPinned.layoutManager = GridLayoutManager(this, 4)
+        val pinnedCols = CompatHelper.computeResponsiveColumns(
+            resources.configuration,
+            ResponsiveGridKind.START_PINNED
+        )
+        binding.rvStartPinned.layoutManager = GridLayoutManager(this, pinnedCols)
         binding.rvStartPinned.adapter = pinnedAdapter
 
         binding.rvStartRecommended.layoutManager = GridLayoutManager(this, 2)

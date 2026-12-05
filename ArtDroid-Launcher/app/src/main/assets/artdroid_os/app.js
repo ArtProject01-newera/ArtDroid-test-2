@@ -11,22 +11,66 @@
     { key: 'wp-dark-obsidian', title: 'Obsidian Blue', cat: 'Dark' }
   ];
 
-  // Generic functional internal apps (never prefixed with "ArtDroid").
-  // On Android devices, roles already handled by installed Android apps are omitted automatically.
+  // Built-in functional apps & web services.
+  // On Android devices, native roles already present on the device are omitted so there are no duplicates,
+  // while web/Google PC shortcuts remain available to open inside ArtDroid Browser or Chrome.
   var INTERNAL_APPS = [
-    { id: 'internal:file_manager', label: 'File Manager', iconKey: 'file_manager', category: 'Utilities', role: 'file_manager', isInternal: true },
     { id: 'internal:browser', label: 'Browser', iconKey: 'browser', category: 'Internet', role: 'browser', isInternal: true },
+    { id: 'internal:google_search', label: 'Google Search', iconKey: 'google', category: 'Internet', role: 'web_app', url: 'https://www.google.com', isInternal: true, alwaysShow: true },
+    { id: 'internal:file_manager', label: 'File Explorer', iconKey: 'file_manager', category: 'Utilities', role: 'file_manager', isInternal: true },
+    { id: 'internal:settings', label: 'Settings', iconKey: 'settings', category: 'Utilities', role: 'settings', isInternal: true },
+    { id: 'internal:gallery', label: 'Gallery', iconKey: 'gallery', category: 'Media', role: 'gallery', isInternal: true },
+    { id: 'internal:camera', label: 'Camera', iconKey: 'camera', category: 'Media', role: 'camera', isInternal: true },
     { id: 'internal:calculator', label: 'Calculator', iconKey: 'calculator', category: 'Utilities', role: 'calculator', isInternal: true },
     { id: 'internal:calendar', label: 'Calendar', iconKey: 'calendar', category: 'Productivity', role: 'calendar', isInternal: true },
     { id: 'internal:clock', label: 'Clock', iconKey: 'clock', category: 'Utilities', role: 'clock', isInternal: true },
-    { id: 'internal:gallery', label: 'Gallery', iconKey: 'gallery', category: 'Media', role: 'gallery', isInternal: true },
-    { id: 'internal:music', label: 'Music', iconKey: 'music', category: 'Media', role: 'music', isInternal: true },
-    { id: 'internal:video_player', label: 'Video Player', iconKey: 'video_player', category: 'Media', role: 'video_player', isInternal: true },
     { id: 'internal:notes', label: 'Notes', iconKey: 'notes', category: 'Productivity', role: 'notes', isInternal: true },
-    { id: 'internal:settings', label: 'Settings', iconKey: 'settings', category: 'Utilities', role: 'settings', isInternal: true }
+    { id: 'internal:music', label: 'Music Player', iconKey: 'music', category: 'Media', role: 'music', isInternal: true },
+    { id: 'internal:video_player', label: 'Video Player', iconKey: 'video_player', category: 'Media', role: 'video_player', isInternal: true },
+    { id: 'internal:downloads', label: 'Downloads', iconKey: 'downloads', category: 'Utilities', role: 'downloads', isInternal: true },
+    { id: 'internal:contacts', label: 'Contacts', iconKey: 'contacts', category: 'Communication', role: 'contacts', isInternal: true },
+    { id: 'internal:phone', label: 'Phone', iconKey: 'phone', category: 'Communication', role: 'phone', isInternal: true },
+    { id: 'internal:messages', label: 'Messages', iconKey: 'messages', category: 'Communication', role: 'messages', isInternal: true },
+    { id: 'internal:youtube_web', label: 'YouTube Web', iconKey: 'youtube', category: 'Internet', role: 'web_app', url: 'https://m.youtube.com', isInternal: true, alwaysShow: true },
+    { id: 'internal:gmail_web', label: 'Gmail Web', iconKey: 'gmail', category: 'Communication', role: 'web_app', url: 'https://mail.google.com', isInternal: true, alwaysShow: true },
+    { id: 'internal:drive_web', label: 'Google Drive Web', iconKey: 'drive', category: 'Productivity', role: 'web_app', url: 'https://drive.google.com', isInternal: true, alwaysShow: true },
+    { id: 'internal:maps_web', label: 'Google Maps Web', iconKey: 'maps', category: 'Internet', role: 'web_app', url: 'https://maps.google.com', isInternal: true, alwaysShow: true },
+    { id: 'internal:play_store', label: 'Play Store', iconKey: 'playstore', category: 'Utilities', role: 'playstore', isInternal: true }
   ];
 
   var DEFAULT_WIDGET_ORDER = ['clock_weather', 'calendar', 'monitor', 'quick_cc'];
+
+  var DEFAULT_BOOKMARKS = [
+    { title: 'Google Search', url: 'https://www.google.com' },
+    { title: 'YouTube', url: 'https://m.youtube.com' },
+    { title: 'Gmail', url: 'https://mail.google.com' },
+    { title: 'Google Drive', url: 'https://drive.google.com' },
+    { title: 'Google Maps', url: 'https://maps.google.com' },
+    { title: 'Wikipedia', url: 'https://en.m.wikipedia.org/wiki/Android_(operating_system)' }
+  ];
+
+  var DEFAULT_VIRTUAL_FS = {
+    downloads: [
+      { name: 'Welcome_Guide.txt', isDirectory: false, sizeLabel: '2.4 KB', date: 'Today', path: '/virtual/downloads/Welcome_Guide.txt', mimeType: 'text/plain' },
+      { name: 'ArtDroid_Wallpaper.jpg', isDirectory: false, sizeLabel: '524 KB', date: 'Today', path: '/virtual/downloads/ArtDroid_Wallpaper.jpg', mimeType: 'image/jpeg' }
+    ],
+    documents: [
+      { name: 'Desktop_Notes.txt', isDirectory: false, sizeLabel: '1.1 KB', date: 'Today', path: '/virtual/documents/Desktop_Notes.txt', mimeType: 'text/plain' }
+    ],
+    pictures: [
+      { name: 'Wallpaper_Azure.jpg', isDirectory: false, sizeLabel: '524 KB', date: 'Today', path: '/virtual/pictures/Wallpaper_Azure.jpg', mimeType: 'image/jpeg' }
+    ],
+    music: [],
+    movies: [],
+    internal: [
+      { name: 'Downloads', isDirectory: true, rootNav: 'downloads', sizeLabel: 'Folder', date: 'Storage', path: '/virtual/downloads', mimeType: 'Directory' },
+      { name: 'Documents', isDirectory: true, rootNav: 'documents', sizeLabel: 'Folder', date: 'Storage', path: '/virtual/documents', mimeType: 'Directory' },
+      { name: 'Pictures', isDirectory: true, rootNav: 'pictures', sizeLabel: 'Folder', date: 'Storage', path: '/virtual/pictures', mimeType: 'Directory' },
+      { name: 'Music', isDirectory: true, rootNav: 'music', sizeLabel: 'Folder', date: 'Storage', path: '/virtual/music', mimeType: 'Directory' },
+      { name: 'Movies', isDirectory: true, rootNav: 'movies', sizeLabel: 'Folder', date: 'Storage', path: '/virtual/movies', mimeType: 'Directory' }
+    ],
+    apk: []
+  };
 
   var state = {
     theme: 'dark',
@@ -39,10 +83,11 @@
     taskbarHidden: false,
     animations: true,
     lowRam: false,
+    showDesktopWidgets: true,
     userName: 'User',
     weatherCity: 'Local Sky',
     weatherTemp: '28°C',
-    notesText: 'Welcome to your Android Desktop workspace.\nWrite notes here and tap Save.',
+    notesText: 'Welcome to your HyperDroid PC Desktop workspace.\nWrite notes here and tap Save.',
     currentPage: 0,
     widgetOrder: DEFAULT_WIDGET_ORDER.slice(),
     widgetCalYear: new Date().getFullYear(),
@@ -51,6 +96,15 @@
     localTaskbarIds: [],
     localFavoriteIds: [],
     localRecentMap: {},
+    desktopFolders: [
+      { id: 'folder:workspace', label: 'Workspace', items: ['internal:notes', 'internal:calculator', 'internal:calendar'] }
+    ],
+    customWebShortcuts: [],
+    bookmarks: DEFAULT_BOOKMARKS.slice(),
+    browserHistory: [],
+    downloads: [],
+    virtualFs: DEFAULT_VIRTUAL_FS,
+    clipboardFile: null,
     selectedDrawerAppId: null,
     drawerCategory: 'All',
     drawerSort: 'az',
@@ -68,6 +122,7 @@
     focusedWindowId: null,
     nextZIndex: 100,
     windowCounter: 0,
+    showDesktopMinimizedIds: [],
     systemInfo: {
       model: 'Android Device',
       release: '15',
@@ -109,9 +164,13 @@
       .replace(/"/g, '&quot;');
   }
 
+  function cloneObj(obj) {
+    try { return JSON.parse(JSON.stringify(obj)); } catch (e) { return obj; }
+  }
+
   function loadLocalState() {
     try {
-      var raw = localStorage.getItem('artdroid_os_state_v3');
+      var raw = localStorage.getItem('artdroid_hyperdroid_state_v1');
       if (raw) {
         var parsed = JSON.parse(raw);
         for (var k in parsed) {
@@ -125,20 +184,31 @@
     if (!state.widgetOrder || state.widgetOrder.length !== 4) {
       state.widgetOrder = DEFAULT_WIDGET_ORDER.slice();
     }
+    if (!state.bookmarks || state.bookmarks.length === 0) {
+      state.bookmarks = DEFAULT_BOOKMARKS.slice();
+    }
+    if (!state.virtualFs) {
+      state.virtualFs = cloneObj(DEFAULT_VIRTUAL_FS);
+    }
+    if (!state.desktopFolders || !state.desktopFolders.length) {
+      state.desktopFolders = [
+        { id: 'folder:workspace', label: 'Workspace', items: ['internal:notes', 'internal:calculator', 'internal:calendar'] }
+      ];
+    }
     if (!bridge && state.localDesktopIds.length === 0) {
       state.localDesktopIds = [
         'internal:file_manager',
         'internal:browser',
-        'internal:calculator',
-        'internal:calendar',
-        'internal:gallery',
-        'internal:notes',
+        'internal:google_search',
+        'internal:youtube_web',
+        'internal:gmail_web',
+        'internal:drive_web',
+        'internal:maps_web',
         'internal:settings'
       ];
     }
     if (!bridge && state.localTaskbarIds.length === 0) {
       state.localTaskbarIds = [
-        'internal:browser',
         'internal:calculator',
         'internal:calendar',
         'internal:gallery',
@@ -150,7 +220,7 @@
 
   function saveLocalState() {
     try {
-      localStorage.setItem('artdroid_os_state_v3', JSON.stringify({
+      localStorage.setItem('artdroid_hyperdroid_state_v1', JSON.stringify({
         theme: state.theme,
         accent: state.accent,
         wallpaper: state.wallpaper,
@@ -161,6 +231,7 @@
         taskbarHidden: state.taskbarHidden,
         animations: state.animations,
         lowRam: state.lowRam,
+        showDesktopWidgets: state.showDesktopWidgets,
         userName: state.userName,
         weatherCity: state.weatherCity,
         weatherTemp: state.weatherTemp,
@@ -169,7 +240,13 @@
         localDesktopIds: state.localDesktopIds,
         localTaskbarIds: state.localTaskbarIds,
         localFavoriteIds: state.localFavoriteIds,
-        localRecentMap: state.localRecentMap
+        localRecentMap: state.localRecentMap,
+        desktopFolders: state.desktopFolders,
+        customWebShortcuts: state.customWebShortcuts,
+        bookmarks: state.bookmarks,
+        browserHistory: state.browserHistory.slice(0, 40),
+        downloads: state.downloads.slice(0, 30),
+        virtualFs: state.virtualFs
       }));
     } catch (e) {}
   }
@@ -252,10 +329,9 @@
         });
       }
 
-      // Add built-in functional modules ONLY when the Android device has no installed app for that function
       for (i = 0; i < INTERNAL_APPS.length; i++) {
         var tool = INTERNAL_APPS[i];
-        if (!state.detectedRoles[tool.role]) {
+        if (tool.alwaysShow || !state.detectedRoles[tool.role]) {
           list.push({
             id: tool.id,
             label: tool.label,
@@ -265,6 +341,7 @@
             iconKey: tool.iconKey,
             category: tool.category,
             role: tool.role,
+            url: tool.url || '',
             lastUsedTimestamp: state.localRecentMap[tool.id] || 0,
             isFavorite: state.localFavoriteIds.indexOf(tool.id) !== -1,
             isPinnedToDesktop: state.localDesktopIds.indexOf(tool.id) !== -1,
@@ -285,6 +362,7 @@
           iconKey: t.iconKey,
           category: t.category,
           role: t.role,
+          url: t.url || '',
           lastUsedTimestamp: state.localRecentMap[t.id] || 0,
           isFavorite: state.localFavoriteIds.indexOf(t.id) !== -1,
           isPinnedToDesktop: state.localDesktopIds.indexOf(t.id) !== -1,
@@ -294,10 +372,39 @@
       }
     }
 
+    for (i = 0; i < state.customWebShortcuts.length; i++) {
+      var ws = state.customWebShortcuts[i];
+      list.push({
+        id: ws.id,
+        label: ws.label,
+        pkg: '',
+        activityName: '',
+        iconBase64: '',
+        iconKey: 'web',
+        category: 'Internet',
+        role: 'web_app',
+        url: ws.url,
+        lastUsedTimestamp: state.localRecentMap[ws.id] || 0,
+        isFavorite: state.localFavoriteIds.indexOf(ws.id) !== -1,
+        isPinnedToDesktop: true,
+        isPinnedToTaskbar: state.localTaskbarIds.indexOf(ws.id) !== -1,
+        isInternal: true,
+        isWebShortcut: true
+      });
+    }
+
     list.sort(function (x, y) {
       return x.label.toLowerCase().localeCompare(y.label.toLowerCase());
     });
     return list;
+  }
+
+  function findAppById(id) {
+    var all = getAllApps();
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].id === id) return all[i];
+    }
+    return null;
   }
 
   function renderIconMarkup(app) {
@@ -320,9 +427,8 @@
     if (!state.animations) body.classList.add('no-anim');
 
     document.documentElement.style.setProperty('--icon-size', state.iconSize + 'px');
-
-    var wp = $('wallpaperLayer');
-    wp.className = 'wallpaper-layer ' + state.wallpaper;
+    $('wallpaperLayer').className = 'wallpaper-layer ' + state.wallpaper;
+    $('desktopWidgetsColumn').classList.toggle('hidden', !state.showDesktopWidgets);
 
     var tb = $('taskbar');
     tb.classList.toggle('taskbar-compact', !!state.taskbarCompact);
@@ -351,8 +457,8 @@
     var month = state.widgetCalMonth;
     titleEl.textContent = months[month] + ' ' + year;
 
-    var firstJsDay = new Date(year, month, 1).getDay(); // 0=Sun..6=Sat
-    var offsetMon = (firstJsDay + 6) % 7; // Mon=0..Sun=6
+    var firstJsDay = new Date(year, month, 1).getDay();
+    var offsetMon = (firstJsDay + 6) % 7;
     var daysInMonth = new Date(year, month + 1, 0).getDate();
     var prevDays = new Date(year, month, 0).getDate();
     var now = new Date();
@@ -396,7 +502,6 @@
     $('lockNetworkPill').textContent = info.wifiLabel || 'Wi-Fi';
     $('lockBatteryPill').textContent = info.batteryPct + '%' + (info.charging ? ' ⚡' : '');
 
-    // Battery Ring & Monitor Widget
     var pct = Math.max(0, Math.min(100, info.batteryPct || 72));
     var ringColor = pct <= 20 ? '#ef4444' : (pct <= 45 ? '#38bdf8' : '#22c55e');
     $('widgetBatteryRing').style.background =
@@ -420,7 +525,6 @@
     $('widgetWeatherTemp').textContent = state.weatherTemp;
     $('widgetWeatherValue').textContent = state.weatherCity;
 
-    // Embedded Quick Control Center + Full Control Center Sync
     $('wccWifi').classList.toggle('active', !!info.wifiConnected);
     $('wccWifiSub').textContent = info.wifiConnected ? (info.wifiLabel || 'Connected') : 'Off';
     $('wccBt').classList.toggle('active', !!info.bluetoothOn);
@@ -474,9 +578,7 @@
     }
     for (i = 0; i < state.widgetOrder.length; i++) {
       var id = state.widgetOrder[i];
-      if (cards[id]) {
-        col.appendChild(cards[id]);
-      }
+      if (cards[id]) col.appendChild(cards[id]);
     }
   }
 
@@ -509,9 +611,7 @@
           card.classList.remove('dragging');
           dragSrcId = null;
         });
-        card.addEventListener('dragover', function (e) {
-          e.preventDefault();
-        });
+        card.addEventListener('dragover', function (e) { e.preventDefault(); });
         card.addEventListener('drop', function (e) {
           e.preventDefault();
           if (!dragSrcId || dragSrcId === wid) return;
@@ -538,7 +638,7 @@
   }
 
   /* =========================================================
-   * LONG-PRESS / RIGHT-CLICK CONTEXT MENU
+   * CONTEXT MENU ENGINE
    * ========================================================= */
   function hideContextMenu() {
     var pop = $('contextPopover');
@@ -564,8 +664,8 @@
       })(items[i]);
     }
     pop.classList.remove('hidden');
-    var pw = pop.offsetWidth || 180;
-    var ph = pop.offsetHeight || 140;
+    var pw = pop.offsetWidth || 185;
+    var ph = pop.offsetHeight || 160;
     var safeX = Math.max(8, Math.min(window.innerWidth - pw - 8, x));
     var safeY = Math.max(8, Math.min(window.innerHeight - ph - 60, y));
     pop.style.left = safeX + 'px';
@@ -579,7 +679,7 @@
     el.addEventListener('contextmenu', function (e) {
       e.preventDefault();
       e.stopPropagation();
-      showContextMenu(e.clientX, e.clientY, buildItemsFn());
+      showContextMenu(e.clientX, e.clientY, buildItemsFn(e));
     });
 
     el.addEventListener('touchstart', function (e) {
@@ -589,7 +689,7 @@
       var ty = e.touches[0].clientY;
       timer = setTimeout(function () {
         fired = true;
-        showContextMenu(tx, ty, buildItemsFn());
+        showContextMenu(tx, ty, buildItemsFn(e));
       }, 480);
     }, { passive: true });
 
@@ -662,6 +762,31 @@
       { label: app.isPinnedToDesktop ? 'Remove from Desktop' : 'Pin to Desktop', action: function () { toggleAppDesktopPin(app); } },
       { label: app.isFavorite ? 'Remove Favorite' : 'Add to Favorites', action: function () { toggleAppFavorite(app); } }
     ];
+    if (state.desktopFolders.length > 0 && !app.isFolder) {
+      items.push({
+        label: 'Add to Folder: ' + state.desktopFolders[0].label,
+        action: function () {
+          var f = state.desktopFolders[0];
+          if (f.items.indexOf(app.id) === -1) {
+            f.items.push(app.id);
+            saveLocalState();
+            showToast('Added ' + app.label + ' to ' + f.label);
+          }
+        }
+      });
+    }
+    if (app.isWebShortcut) {
+      items.push({
+        label: 'Delete Web Shortcut',
+        danger: true,
+        action: function () {
+          state.customWebShortcuts = state.customWebShortcuts.filter(function (s) { return s.id !== app.id; });
+          saveLocalState();
+          renderDesktopGrids();
+          showToast('Shortcut deleted');
+        }
+      });
+    }
     if (bridge && app.pkg) {
       items.push({
         label: 'App Info',
@@ -684,10 +809,156 @@
   }
 
   /* =========================================================
-   * DESKTOP GRIDS & TASKBAR
+   * DESKTOP FOLDERS & SHORTCUT CREATION WINDOWS
+   * ========================================================= */
+  function openDesktopFolderWindow(folder) {
+    var icons = window.ArtDroidIcons || {};
+    createFloatingWindow({
+      singletonKey: folder.id,
+      title: folder.label,
+      iconHtml: icons.folder,
+      width: 420,
+      height: 360,
+      onRender: function (bodyEl, winObj) {
+        function drawFolder() {
+          var html = '<div class="row-gap" style="justify-content:space-between;margin-bottom:10px">' +
+            '<span class="window-sub">' + folder.items.length + ' items inside folder</span>' +
+            '<div class="row-gap">' +
+              '<button type="button" id="fldAddBtn" class="chip-action primary">+ Add App</button>' +
+              '<button type="button" id="fldRenameBtn" class="chip-action">Rename</button>' +
+            '</div>' +
+          '</div>' +
+          '<div id="fldPromptArea"></div>' +
+          '<div class="desktop-folder-grid" id="fldGrid"></div>';
+          bodyEl.innerHTML = html;
+
+          var grid = bodyEl.querySelector('#fldGrid');
+          var i;
+          if (folder.items.length === 0) {
+            grid.innerHTML = '<div class="setting-desc" style="grid-column:1/-1;text-align:center;padding:18px">Folder is empty. Drag an icon here or tap + Add App.</div>';
+          } else {
+            for (i = 0; i < folder.items.length; i++) {
+              var app = findAppById(folder.items[i]);
+              if (!app) continue;
+              (function (item) {
+                var tile = buildAppTile(item, false);
+                tile.addEventListener('click', function () { launchDesktopApp(item); });
+                grid.appendChild(tile);
+              })(app);
+            }
+          }
+
+          bodyEl.querySelector('#fldAddBtn').addEventListener('click', function () {
+            var all = getAllApps();
+            var area = bodyEl.querySelector('#fldPromptArea');
+            var opts = '';
+            for (var k = 0; k < all.length; k++) {
+              opts += '<option value="' + escapeHtml(all[k].id) + '">' + escapeHtml(all[k].label) + '</option>';
+            }
+            area.innerHTML =
+              '<div class="modal-prompt-bar">' +
+                '<select id="fldSelApp" class="glass-input" style="flex:1">' + opts + '</select>' +
+                '<button type="button" id="fldConfirmAdd" class="chip-action primary">Add</button>' +
+              '</div>';
+            area.querySelector('#fldConfirmAdd').addEventListener('click', function () {
+              var chosen = area.querySelector('#fldSelApp').value;
+              if (chosen && folder.items.indexOf(chosen) === -1) {
+                folder.items.push(chosen);
+                saveLocalState();
+                drawFolder();
+              }
+            });
+          });
+
+          bodyEl.querySelector('#fldRenameBtn').addEventListener('click', function () {
+            var area = bodyEl.querySelector('#fldPromptArea');
+            area.innerHTML =
+              '<div class="modal-prompt-bar">' +
+                '<input id="fldRenameInp" type="text" class="glass-input" style="flex:1" value="' + escapeHtml(folder.label) + '" />' +
+                '<button type="button" id="fldConfirmRename" class="chip-action primary">Save</button>' +
+              '</div>';
+            area.querySelector('#fldConfirmRename').addEventListener('click', function () {
+              var name = (area.querySelector('#fldRenameInp').value || '').trim();
+              if (name) {
+                folder.label = name;
+                winObj.title = name;
+                saveLocalState();
+                updateFloatingWindowDom(winObj.id);
+                renderDesktopGrids();
+                renderTaskbarItems();
+                drawFolder();
+              }
+            });
+          });
+        }
+        drawFolder();
+      }
+    });
+  }
+
+  function openNewFolderModal() {
+    var icons = window.ArtDroidIcons || {};
+    createFloatingWindow({
+      singletonKey: 'new_desktop_folder',
+      title: 'New Desktop Folder',
+      iconHtml: icons.folder,
+      width: 340,
+      height: 200,
+      onRender: function (bodyEl, winObj) {
+        bodyEl.innerHTML =
+          '<input id="inpNewDeskFolder" type="text" class="glass-input" placeholder="Folder name (e.g. Work, Games)" />' +
+          '<div style="margin-top:12px;text-align:right"><button type="button" id="btnCreateDeskFolder" class="chip-action primary">Create Folder</button></div>';
+        bodyEl.querySelector('#btnCreateDeskFolder').addEventListener('click', function () {
+          var name = (bodyEl.querySelector('#inpNewDeskFolder').value || '').trim() || 'New Folder';
+          state.desktopFolders.push({
+            id: 'folder:' + Date.now(),
+            label: name,
+            items: []
+          });
+          saveLocalState();
+          renderDesktopGrids();
+          closeFloatingWindow(winObj.id);
+          showToast('Created desktop folder "' + name + '"');
+        });
+      }
+    });
+  }
+
+  function openNewWebShortcutModal() {
+    var icons = window.ArtDroidIcons || {};
+    createFloatingWindow({
+      singletonKey: 'new_web_shortcut',
+      title: 'Add Website Shortcut',
+      iconHtml: icons.web,
+      width: 360,
+      height: 240,
+      onRender: function (bodyEl, winObj) {
+        bodyEl.innerHTML =
+          '<input id="inpWsName" type="text" class="glass-input" placeholder="Shortcut name (e.g. GitHub)" />' +
+          '<input id="inpWsUrl" type="url" class="glass-input" style="margin-top:8px" placeholder="https://github.com" />' +
+          '<div style="margin-top:12px;text-align:right"><button type="button" id="btnSaveWs" class="chip-action primary">Add to Desktop</button></div>';
+        bodyEl.querySelector('#btnSaveWs').addEventListener('click', function () {
+          var label = (bodyEl.querySelector('#inpWsName').value || '').trim() || 'Web Shortcut';
+          var url = normalizeUrl((bodyEl.querySelector('#inpWsUrl').value || '').trim() || 'https://www.google.com');
+          state.customWebShortcuts.push({
+            id: 'web:' + Date.now(),
+            label: label,
+            url: url
+          });
+          saveLocalState();
+          renderDesktopGrids();
+          closeFloatingWindow(winObj.id);
+          showToast('Added "' + label + '" to Desktop');
+        });
+      }
+    });
+  }
+
+  /* =========================================================
+   * DESKTOP GRID (DRAG-AND-DROP REORDER + FOLDERS) & TASKBAR
    * ========================================================= */
   function pickPopularInstalledApps(apps, maxCount) {
-    var priorityNames = ['chrome', 'youtube', 'play store', 'maps', 'whatsapp', 'instagram', 'tiktok', 'telegram', 'gallery', 'galeri', 'camera', 'kamera', 'settings', 'setelan', 'files', 'file manager'];
+    var priorityNames = ['chrome', 'google', 'youtube', 'play store', 'maps', 'whatsapp', 'instagram', 'tiktok', 'telegram', 'gallery', 'galeri', 'camera', 'kamera', 'settings', 'setelan', 'files', 'file explorer'];
     var picked = [];
     var seen = {};
     var p, i;
@@ -713,12 +984,25 @@
 
   function renderDesktopGrids() {
     var apps = getAllApps();
+    var icons = window.ArtDroidIcons || {};
     var i;
 
     var desktopApps = [];
-    for (i = 0; i < apps.length; i++) {
-      if (apps[i].isPinnedToDesktop || apps[i].isFavorite) {
-        desktopApps.push(apps[i]);
+    if (state.localDesktopIds.length > 0 && !bridge) {
+      for (i = 0; i < state.localDesktopIds.length; i++) {
+        var found = findAppById(state.localDesktopIds[i]);
+        if (found) desktopApps.push(found);
+      }
+      for (i = 0; i < apps.length; i++) {
+        if (apps[i].isWebShortcut && desktopApps.indexOf(apps[i]) === -1) {
+          desktopApps.push(apps[i]);
+        }
+      }
+    } else {
+      for (i = 0; i < apps.length; i++) {
+        if (apps[i].isPinnedToDesktop || apps[i].isFavorite || apps[i].isWebShortcut) {
+          desktopApps.push(apps[i]);
+        }
       }
     }
     if (desktopApps.length === 0) {
@@ -727,12 +1011,95 @@
 
     var grid1 = $('desktopShortcutsGrid');
     grid1.innerHTML = '';
+    var dragId = null;
+
+    // Render Desktop App & Web Shortcut Icons with Drag & Drop reordering
     for (i = 0; i < Math.min(10, desktopApps.length); i++) {
       (function (item) {
         var tile = buildAppTile(item, false);
+        tile.draggable = true;
+        tile.setAttribute('data-desktop-id', item.id);
         tile.addEventListener('click', function () { launchDesktopApp(item); });
+
+        tile.addEventListener('dragstart', function (e) {
+          dragId = item.id;
+          tile.classList.add('dragging-icon');
+          if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+        });
+        tile.addEventListener('dragend', function () {
+          tile.classList.remove('dragging-icon');
+          dragId = null;
+        });
+        tile.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          tile.classList.add('drop-target');
+        });
+        tile.addEventListener('dragleave', function () {
+          tile.classList.remove('drop-target');
+        });
+        tile.addEventListener('drop', function (e) {
+          e.preventDefault();
+          tile.classList.remove('drop-target');
+          if (!dragId || dragId === item.id) return;
+          if (state.localDesktopIds.length === 0) {
+            state.localDesktopIds = desktopApps.map(function (d) { return d.id; });
+          }
+          var from = state.localDesktopIds.indexOf(dragId);
+          var to = state.localDesktopIds.indexOf(item.id);
+          if (from !== -1 && to !== -1) {
+            state.localDesktopIds.splice(from, 1);
+            state.localDesktopIds.splice(to, 0, dragId);
+            saveLocalState();
+            renderDesktopGrids();
+          }
+        });
         grid1.appendChild(tile);
       })(desktopApps[i]);
+    }
+
+    // Render Desktop Folders (also accept dragged icons!)
+    for (i = 0; i < state.desktopFolders.length; i++) {
+      (function (folder) {
+        var fBtn = document.createElement('button');
+        fBtn.type = 'button';
+        fBtn.className = 'app-tile';
+        fBtn.innerHTML =
+          '<div class="app-icon-box">' + icons.folder + '</div>' +
+          '<div class="app-tile-label"></div>';
+        fBtn.querySelector('.app-tile-label').textContent = folder.label;
+        fBtn.addEventListener('click', function () { openDesktopFolderWindow(folder); });
+        fBtn.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          fBtn.classList.add('drop-target');
+        });
+        fBtn.addEventListener('dragleave', function () {
+          fBtn.classList.remove('drop-target');
+        });
+        fBtn.addEventListener('drop', function (e) {
+          e.preventDefault();
+          fBtn.classList.remove('drop-target');
+          if (dragId && folder.items.indexOf(dragId) === -1) {
+            folder.items.push(dragId);
+            saveLocalState();
+            showToast('Moved shortcut into "' + folder.label + '"');
+          }
+        });
+        attachLongPressAndContext(fBtn, function () {
+          return [
+            { label: 'Open Folder', action: function () { openDesktopFolderWindow(folder); } },
+            {
+              label: 'Delete Folder',
+              danger: true,
+              action: function () {
+                state.desktopFolders = state.desktopFolders.filter(function (f) { return f.id !== folder.id; });
+                saveLocalState();
+                renderDesktopGrids();
+              }
+            }
+          ];
+        });
+        grid1.appendChild(fBtn);
+      })(state.desktopFolders[i]);
     }
 
     var grid2 = $('desktopPage2Grid');
@@ -758,7 +1125,7 @@
       if (apps[i].isPinnedToTaskbar) pinnedList.push(apps[i]);
     }
     if (pinnedList.length === 0 && bridge) {
-      pinnedList = pickPopularInstalledApps(apps, 7);
+      pinnedList = pickPopularInstalledApps(apps, 6);
     }
 
     for (i = 0; i < pinnedList.length; i++) {
@@ -816,9 +1183,18 @@
               }
             },
             {
+              label: 'Snap Left',
+              action: function () { snapFloatingWindow(win.id, 'left'); }
+            },
+            {
+              label: 'Snap Right',
+              action: function () { snapFloatingWindow(win.id, 'right'); }
+            },
+            {
               label: win.maximized ? 'Restore Size' : 'Maximize Window',
               action: function () {
                 win.minimized = false;
+                win.snapped = null;
                 win.maximized = !win.maximized;
                 updateFloatingWindowDom(win.id);
                 focusFloatingWindow(win.id);
@@ -848,6 +1224,7 @@
     hideContextMenu();
     recordRecentApp(app);
 
+    // Real installed Android applications open natively via PackageManager Launch Intent
     if (app.pkg && bridge && typeof bridge.launchPackage === 'function') {
       var launched = false;
       try {
@@ -856,6 +1233,13 @@
       if (launched) return;
     }
 
+    // Google & Web App Shortcuts open in the ArtDroid Multi-Tab Floating Browser
+    if (app.role === 'web_app' && app.url) {
+      openBrowserWindow(app.url, app);
+      return;
+    }
+
+    // Internal Floating Windows or Native Android Role Fallbacks
     if (app.role === 'file_manager') { openFileManagerWindow(app); return; }
     if (app.role === 'browser') { openBrowserWindow('about:artdroid', app); return; }
     if (app.role === 'calculator') { openCalculatorWindow(app); return; }
@@ -866,21 +1250,71 @@
     if (app.role === 'video_player') { openMediaWindow('video', app); return; }
     if (app.role === 'notes') { openNotesWindow(app); return; }
     if (app.role === 'settings') { openSettingsWindow(app); return; }
+    if (app.role === 'downloads') {
+      if (bridge && typeof bridge.launchAppRole === 'function' && bridge.launchAppRole('downloads')) return;
+      state.explorerRoot = 'downloads';
+      openFileManagerWindow(app);
+      return;
+    }
 
-    showToast('Unable to launch ' + app.label);
+    if (app.role && bridge && typeof bridge.launchAppRole === 'function') {
+      if (bridge.launchAppRole(app.role)) return;
+    }
+    if (app.role === 'playstore') {
+      openBrowserWindow('https://play.google.com/store', app);
+      return;
+    }
+    showToast(app.label + ' uses the native Android ' + (app.role || 'system') + ' app on device');
   }
 
   function closeAllOverlays() {
     $('startMenuBackdrop').classList.add('hidden');
     $('startPowerMenu').classList.add('hidden');
+    $('multitaskBackdrop').classList.add('hidden');
     $('appDrawerBackdrop').classList.add('hidden');
     $('controlCenterBackdrop').classList.add('hidden');
     $('notifBackdrop').classList.add('hidden');
     hideContextMenu();
   }
 
+  function toggleShowDesktop() {
+    closeAllOverlays();
+    if (state.floatingWindows.length === 0) return;
+
+    var anyVisible = false;
+    var i;
+    for (i = 0; i < state.floatingWindows.length; i++) {
+      if (!state.floatingWindows[i].minimized) {
+        anyVisible = true;
+        break;
+      }
+    }
+
+    if (anyVisible) {
+      state.showDesktopMinimizedIds = [];
+      for (i = 0; i < state.floatingWindows.length; i++) {
+        if (!state.floatingWindows[i].minimized) {
+          state.floatingWindows[i].minimized = true;
+          state.showDesktopMinimizedIds.push(state.floatingWindows[i].id);
+          updateFloatingWindowDom(state.floatingWindows[i].id);
+        }
+      }
+      showToast('Showing Desktop');
+    } else {
+      for (i = 0; i < state.floatingWindows.length; i++) {
+        var w = state.floatingWindows[i];
+        if (state.showDesktopMinimizedIds.length === 0 || state.showDesktopMinimizedIds.indexOf(w.id) !== -1) {
+          w.minimized = false;
+          updateFloatingWindowDom(w.id);
+        }
+      }
+      state.showDesktopMinimizedIds = [];
+    }
+    renderTaskbarItems();
+  }
+
   /* =========================================================
-   * FLOATING WINDOW ENGINE
+   * FLOATING WINDOW ENGINE (DRAG, RESIZE, MIN/MAX, SNAP L/R)
    * ========================================================= */
   function createFloatingWindow(opts) {
     var existing = null;
@@ -911,8 +1345,8 @@
     var isPhone = lw < 600;
     var offset = (state.floatingWindows.length % 5) * 16;
 
-    var w = isPhone ? Math.max(270, lw - 14) : Math.min(opts.width || 600, lw - 32);
-    var h = isPhone ? Math.min(opts.height || 480, lh - 14) : Math.min(opts.height || 450, lh - 24);
+    var w = isPhone ? Math.max(270, lw - 14) : Math.min(opts.width || 620, lw - 32);
+    var h = isPhone ? Math.min(opts.height || 480, lh - 14) : Math.min(opts.height || 460, lh - 24);
     var x = isPhone ? 7 : Math.max(12, Math.round((lw - w) / 2) + offset);
     var y = isPhone ? 7 : Math.max(12, Math.round((lh - h) / 2) + offset);
 
@@ -927,6 +1361,7 @@
       height: h,
       maximized: false,
       minimized: false,
+      snapped: null,
       zIndex: ++state.nextZIndex
     };
     state.floatingWindows.push(winObj);
@@ -948,6 +1383,8 @@
           '<span class="fw-app-title"></span>' +
         '</div>' +
         '<div class="fw-controls">' +
+          '<button type="button" class="fw-ctrl-btn snap-l" title="Snap Left">&#9703;</button>' +
+          '<button type="button" class="fw-ctrl-btn snap-r" title="Snap Right">&#9704;</button>' +
           '<button type="button" class="fw-ctrl-btn min" title="Minimize">&#8212;</button>' +
           '<button type="button" class="fw-ctrl-btn max" title="Maximize">&#9633;</button>' +
           '<button type="button" class="fw-ctrl-btn close" title="Close">&#215;</button>' +
@@ -967,6 +1404,14 @@
     el.addEventListener('mousedown', function () { focusFloatingWindow(winId); });
     el.addEventListener('touchstart', function () { focusFloatingWindow(winId); }, { passive: true });
 
+    el.querySelector('.fw-ctrl-btn.snap-l').addEventListener('click', function (e) {
+      e.stopPropagation();
+      snapFloatingWindow(winId, 'left');
+    });
+    el.querySelector('.fw-ctrl-btn.snap-r').addEventListener('click', function (e) {
+      e.stopPropagation();
+      snapFloatingWindow(winId, 'right');
+    });
     el.querySelector('.fw-ctrl-btn.min').addEventListener('click', function (e) {
       e.stopPropagation();
       winObj.minimized = true;
@@ -975,6 +1420,7 @@
     });
     el.querySelector('.fw-ctrl-btn.max').addEventListener('click', function (e) {
       e.stopPropagation();
+      winObj.snapped = null;
       winObj.maximized = !winObj.maximized;
       updateFloatingWindowDom(winId);
     });
@@ -991,18 +1437,32 @@
     return winObj;
   }
 
-  function updateFloatingWindowDom(winId) {
-    var winObj = null;
+  function findWindowById(winId) {
     for (var i = 0; i < state.floatingWindows.length; i++) {
-      if (state.floatingWindows[i].id === winId) {
-        winObj = state.floatingWindows[i];
-        break;
-      }
+      if (state.floatingWindows[i].id === winId) return state.floatingWindows[i];
     }
+    return null;
+  }
+
+  function snapFloatingWindow(winId, side) {
+    var winObj = findWindowById(winId);
+    if (!winObj) return;
+    winObj.minimized = false;
+    winObj.maximized = false;
+    winObj.snapped = winObj.snapped === side ? null : side;
+    updateFloatingWindowDom(winId);
+    focusFloatingWindow(winId);
+    renderTaskbarItems();
+  }
+
+  function updateFloatingWindowDom(winId) {
+    var winObj = findWindowById(winId);
     var el = $(winId);
     if (!winObj || !el) return;
     el.classList.toggle('minimized', !!winObj.minimized);
     el.classList.toggle('maximized', !!winObj.maximized);
+    el.classList.toggle('snapped-left', winObj.snapped === 'left');
+    el.classList.toggle('snapped-right', winObj.snapped === 'right');
     el.classList.toggle('focused', state.focusedWindowId === winObj.id && !winObj.minimized);
     el.querySelector('.fw-app-title').textContent = winObj.title;
     el.querySelector('.fw-app-icon').innerHTML = winObj.iconHtml;
@@ -1010,8 +1470,7 @@
 
   function focusFloatingWindow(winId) {
     state.focusedWindowId = winId;
-    var i;
-    for (i = 0; i < state.floatingWindows.length; i++) {
+    for (var i = 0; i < state.floatingWindows.length; i++) {
       var w = state.floatingWindows[i];
       var el = $(w.id);
       if (!el) continue;
@@ -1056,6 +1515,10 @@
     function onStart(e) {
       if (e.target && e.target.closest && e.target.closest('.fw-ctrl-btn')) return;
       if (winObj.maximized) return;
+      if (winObj.snapped) {
+        winObj.snapped = null;
+        updateFloatingWindowDom(winObj.id);
+      }
       dragging = true;
       var pt = getPoint(e);
       startX = pt.x;
@@ -1100,7 +1563,7 @@
     }
 
     function onStart(e) {
-      if (winObj.maximized) return;
+      if (winObj.maximized || winObj.snapped) return;
       e.stopPropagation();
       resizing = true;
       var pt = getPoint(e);
@@ -1130,19 +1593,94 @@
   }
 
   /* =========================================================
-   * UPGRADED FILE MANAGER WINDOW (Home Grid, APK, Details, Storage Bar)
+   * MULTITASKING / TASK SWITCHER & RECENT APPS
+   * ========================================================= */
+  function openMultitaskingOverlay() {
+    closeAllOverlays();
+    syncFromNativeBridge();
+    $('multitaskBackdrop').classList.remove('hidden');
+
+    var winGrid = $('multitaskWindowsGrid');
+    winGrid.innerHTML = '';
+    var i;
+    if (state.floatingWindows.length === 0) {
+      winGrid.innerHTML = '<div class="setting-desc" style="grid-column:1/-1">No floating windows currently open.</div>';
+    } else {
+      for (i = 0; i < state.floatingWindows.length; i++) {
+        (function (w) {
+          var card = document.createElement('div');
+          card.className = 'multitask-card' + (w.id === state.focusedWindowId && !w.minimized ? ' focused' : '');
+          card.innerHTML =
+            '<div class="row-gap">' +
+              '<span class="fw-app-icon">' + w.iconHtml + '</span>' +
+              '<strong class="file-name" style="flex:1">' + escapeHtml(w.title) + '</strong>' +
+            '</div>' +
+            '<div class="row-gap" style="flex-wrap:wrap">' +
+              '<button type="button" class="chip-action primary mt-focus">' + (w.minimized ? 'Restore' : 'Focus') + '</button>' +
+              '<button type="button" class="chip-action mt-snap-l">Snap L</button>' +
+              '<button type="button" class="chip-action mt-snap-r">Snap R</button>' +
+              '<button type="button" class="chip-action mt-close">Close</button>' +
+            '</div>';
+          card.querySelector('.mt-focus').addEventListener('click', function () {
+            closeAllOverlays();
+            w.minimized = false;
+            updateFloatingWindowDom(w.id);
+            focusFloatingWindow(w.id);
+            renderTaskbarItems();
+          });
+          card.querySelector('.mt-snap-l').addEventListener('click', function () {
+            closeAllOverlays();
+            snapFloatingWindow(w.id, 'left');
+          });
+          card.querySelector('.mt-snap-r').addEventListener('click', function () {
+            closeAllOverlays();
+            snapFloatingWindow(w.id, 'right');
+          });
+          card.querySelector('.mt-close').addEventListener('click', function () {
+            closeFloatingWindow(w.id);
+            openMultitaskingOverlay();
+          });
+          winGrid.appendChild(card);
+        })(state.floatingWindows[i]);
+      }
+    }
+
+    var recGrid = $('multitaskRecentGrid');
+    recGrid.innerHTML = '';
+    var apps = getAllApps();
+    var recent = apps.slice().filter(function (a) { return a.lastUsedTimestamp > 0; });
+    recent.sort(function (a, b) { return b.lastUsedTimestamp - a.lastUsedTimestamp; });
+    if (recent.length === 0) recent = pickPopularInstalledApps(apps, 8);
+
+    for (i = 0; i < Math.min(12, recent.length); i++) {
+      (function (item) {
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'file-row';
+        row.innerHTML = '<span class="fw-app-icon">' + renderIconMarkup(item) + '</span>' +
+          '<div style="min-width:0"><div class="file-name"></div><div class="file-meta"></div></div>';
+        row.querySelector('.file-name').textContent = item.label;
+        row.querySelector('.file-meta').textContent = item.pkg ? 'Android App' : 'Desktop Module';
+        row.addEventListener('click', function () { launchDesktopApp(item); });
+        recGrid.appendChild(row);
+      })(recent[i]);
+    }
+  }
+
+  /* =========================================================
+   * UPGRADED FILE EXPLORER (Create Folder, Rename, Copy, Move, Paste, Delete, Details, SAF)
    * ========================================================= */
   function openFileManagerWindow(appOpt) {
     var icons = window.ArtDroidIcons || {};
-    var title = (appOpt && appOpt.label) ? appOpt.label : 'File Manager';
+    var title = (appOpt && appOpt.label) ? appOpt.label : 'File Explorer';
     var iconHtml = appOpt ? renderIconMarkup(appOpt) : icons.file_manager;
 
     createFloatingWindow({
       singletonKey: 'file_manager',
       title: title,
       iconHtml: iconHtml,
-      width: 680,
-      height: 460,
+      width: 700,
+      height: 470,
       onRender: function (bodyEl) {
         var info = state.systemInfo;
         var storagePct = typeof info.storageUsedPct === 'number' ? info.storageUsedPct : 50;
@@ -1152,19 +1690,22 @@
           '<div class="explorer-toolbar">' +
             '<button id="fwExpBack" type="button" class="chip-action">Home</button>' +
             '<input id="fwExpSearch" type="search" class="glass-input" placeholder="Search files..." autocomplete="off" />' +
+            '<button id="fwExpNewFolder" type="button" class="chip-action">+ Folder</button>' +
+            '<button id="fwExpPaste" type="button" class="chip-action hidden">Paste</button>' +
             '<button id="fwExpToggle" type="button" class="chip-action">List</button>' +
             '<button id="fwExpSaf" type="button" class="chip-action primary">Android SAF</button>' +
           '</div>' +
+          '<div id="fwExpPromptArea"></div>' +
           '<div class="explorer-body">' +
             '<aside class="explorer-sidebar">' +
               '<button type="button" class="explorer-nav-btn active" data-root="home">Home</button>' +
               '<button type="button" class="explorer-nav-btn" data-root="recent">Recent Files</button>' +
+              '<button type="button" class="explorer-nav-btn" data-root="internal">Internal Storage</button>' +
               '<button type="button" class="explorer-nav-btn" data-root="downloads">Downloads</button>' +
               '<button type="button" class="explorer-nav-btn" data-root="documents">Documents</button>' +
               '<button type="button" class="explorer-nav-btn" data-root="pictures">Pictures</button>' +
               '<button type="button" class="explorer-nav-btn" data-root="music">Music</button>' +
-              '<button type="button" class="explorer-nav-btn" data-root="videos">Videos</button>' +
-              '<button type="button" class="explorer-nav-btn" data-root="internal">Internal Storage</button>' +
+              '<button type="button" class="explorer-nav-btn" data-root="movies">Movies</button>' +
               '<button type="button" class="explorer-nav-btn" data-root="apk">APK Files</button>' +
             '</aside>' +
             '<div class="explorer-main-col">' +
@@ -1180,15 +1721,57 @@
 
         var pane = bodyEl.querySelector('#fwExpPane');
         var detailsBar = bodyEl.querySelector('#fwExpDetails');
+        var promptArea = bodyEl.querySelector('#fwExpPromptArea');
         var searchInp = bodyEl.querySelector('#fwExpSearch');
         var toggleBtn = bodyEl.querySelector('#fwExpToggle');
+        var pasteBtn = bodyEl.querySelector('#fwExpPaste');
         var navBtns = bodyEl.querySelectorAll('.explorer-nav-btn');
+
+        function refreshPasteState() {
+          if (state.clipboardFile && state.explorerRoot !== 'home' && state.explorerRoot !== 'recent' && state.explorerRoot !== 'apk') {
+            pasteBtn.classList.remove('hidden');
+            pasteBtn.textContent = (state.clipboardFile.mode === 'move' ? 'Move: ' : 'Paste: ') + state.clipboardFile.item.name.slice(0, 12);
+          } else {
+            pasteBtn.classList.add('hidden');
+          }
+        }
 
         function setSidebarActive(rootKey) {
           state.explorerRoot = rootKey;
           for (var k = 0; k < navBtns.length; k++) {
             navBtns[k].classList.toggle('active', navBtns[k].getAttribute('data-root') === rootKey);
           }
+          refreshPasteState();
+        }
+
+        function getVirtualBucketKey(rootKey) {
+          if (rootKey === 'videos') return 'movies';
+          return state.virtualFs[rootKey] ? rootKey : 'internal';
+        }
+
+        function showInlineRename(item) {
+          promptArea.innerHTML =
+            '<div class="modal-prompt-bar">' +
+              '<input id="fwExpRenameInp" type="text" class="glass-input" style="flex:1" value="' + escapeHtml(item.name) + '" />' +
+              '<button type="button" id="fwExpRenameSave" class="chip-action primary">Rename</button>' +
+              '<button type="button" id="fwExpRenameCancel" class="chip-action">Cancel</button>' +
+            '</div>';
+          promptArea.querySelector('#fwExpRenameCancel').addEventListener('click', function () { promptArea.innerHTML = ''; });
+          promptArea.querySelector('#fwExpRenameSave').addEventListener('click', function () {
+            var newName = (promptArea.querySelector('#fwExpRenameInp').value || '').trim();
+            if (!newName) return;
+            if (bridge && item.path && typeof bridge.renameFile === 'function') {
+              var ok = !!bridge.renameFile(item.path, newName);
+              showToast(ok ? 'Renamed to ' + newName : 'Rename requires SAF write permission');
+            } else {
+              item.name = newName;
+              saveLocalState();
+              showToast('Renamed to ' + newName);
+            }
+            promptArea.innerHTML = '';
+            detailsBar.classList.add('hidden');
+            drawFiles();
+          });
         }
 
         function showDetails(item) {
@@ -1200,17 +1783,59 @@
               '<span class="file-meta">· ' + escapeHtml(item.mimeType || (item.isDirectory ? 'Folder' : 'File')) +
               ' · ' + escapeHtml(item.sizeLabel || '') + ' · ' + escapeHtml(item.date || '') + '</span>' +
             '</div>' +
-            '<button type="button" id="fwExpOpenSafBtn" class="chip-action primary">Open in Android SAF</button>';
-          detailsBar.querySelector('#fwExpOpenSafBtn').addEventListener('click', function () {
-            if (bridge && typeof bridge.openNativeFileExplorer === 'function') {
-              bridge.openNativeFileExplorer(item.rootNav || state.explorerRoot);
+            '<div class="row-gap" style="flex-wrap:wrap">' +
+              '<button type="button" id="fwActOpen" class="chip-action primary">Open</button>' +
+              '<button type="button" id="fwActRename" class="chip-action">Rename</button>' +
+              '<button type="button" id="fwActCopy" class="chip-action">Copy</button>' +
+              '<button type="button" id="fwActMove" class="chip-action">Move</button>' +
+              '<button type="button" id="fwActDel" class="chip-action">Delete</button>' +
+            '</div>';
+
+          detailsBar.querySelector('#fwActOpen').addEventListener('click', function () {
+            if (item.isDirectory && item.rootNav) {
+              setSidebarActive(item.rootNav);
+              detailsBar.classList.add('hidden');
+              drawFiles();
+            } else if (item.isDirectory && item.path && bridge) {
+              state.explorerRoot = item.path;
+              detailsBar.classList.add('hidden');
+              drawFiles();
+            } else if (bridge && item.path && typeof bridge.openLocalFile === 'function') {
+              if (!bridge.openLocalFile(item.path)) {
+                bridge.openNativeFileExplorer(state.explorerRoot);
+              }
             } else {
-              showToast('Runs native Android Storage Access Framework on device');
+              showToast('Opened ' + item.name);
             }
+          });
+          detailsBar.querySelector('#fwActRename').addEventListener('click', function () { showInlineRename(item); });
+          detailsBar.querySelector('#fwActCopy').addEventListener('click', function () {
+            state.clipboardFile = { mode: 'copy', item: cloneObj(item), fromRoot: state.explorerRoot };
+            refreshPasteState();
+            showToast('Copied "' + item.name + '" — open destination folder and tap Paste');
+          });
+          detailsBar.querySelector('#fwActMove').addEventListener('click', function () {
+            state.clipboardFile = { mode: 'move', item: cloneObj(item), fromRoot: state.explorerRoot };
+            refreshPasteState();
+            showToast('Ready to move "' + item.name + '" — open destination folder and tap Move');
+          });
+          detailsBar.querySelector('#fwActDel').addEventListener('click', function () {
+            if (bridge && item.path && typeof bridge.deleteFile === 'function') {
+              var ok = !!bridge.deleteFile(item.path);
+              showToast(ok ? 'Deleted ' + item.name : 'Delete requires SAF write permission');
+            } else {
+              var bucket = state.virtualFs[getVirtualBucketKey(state.explorerRoot)] || [];
+              state.virtualFs[getVirtualBucketKey(state.explorerRoot)] = bucket.filter(function (x) { return x.name !== item.name; });
+              saveLocalState();
+              showToast('Deleted ' + item.name);
+            }
+            detailsBar.classList.add('hidden');
+            drawFiles();
           });
         }
 
         function drawFiles() {
+          refreshPasteState();
           var files = [];
           if (state.explorerRoot === 'home') {
             files = [
@@ -1218,21 +1843,19 @@
               { name: 'Documents', isDirectory: true, rootNav: 'documents', sizeLabel: 'Folder', date: 'Device Storage', mimeType: 'Directory' },
               { name: 'Pictures', isDirectory: true, rootNav: 'pictures', sizeLabel: 'Folder', date: 'Device Storage', mimeType: 'Directory' },
               { name: 'Music', isDirectory: true, rootNav: 'music', sizeLabel: 'Folder', date: 'Device Storage', mimeType: 'Directory' },
-              { name: 'Videos', isDirectory: true, rootNav: 'videos', sizeLabel: 'Folder', date: 'Device Storage', mimeType: 'Directory' },
-              { name: 'APK Files', isDirectory: false, rootNav: 'apk', iconKey: 'apk', sizeLabel: 'Packages', date: 'Installers', mimeType: 'APK Archive' }
+              { name: 'Movies', isDirectory: true, rootNav: 'movies', sizeLabel: 'Folder', date: 'Device Storage', mimeType: 'Directory' },
+              { name: 'APK Files', isDirectory: false, rootNav: 'apk', iconKey: 'apk', sizeLabel: 'Installers', date: 'Packages', mimeType: 'APK Archive' }
             ];
           } else {
             if (bridge && typeof bridge.listFilesJson === 'function') {
               try { files = JSON.parse(bridge.listFilesJson(state.explorerRoot)) || []; } catch (e) {}
             }
-            if (files.length === 0) {
-              files = state.explorerRoot === 'apk'
-                ? [{ name: 'No .apk installers found in Downloads', isDirectory: false, iconKey: 'apk', sizeLabel: '0 B', date: 'Tap Android SAF', mimeType: 'Info' }]
-                : [
-                    { name: 'Downloads', isDirectory: true, rootNav: 'downloads', sizeLabel: 'Folder', date: 'Android SAF', mimeType: 'Directory' },
-                    { name: 'Documents', isDirectory: true, rootNav: 'documents', sizeLabel: 'Folder', date: 'Android SAF', mimeType: 'Directory' },
-                    { name: 'Pictures', isDirectory: true, rootNav: 'pictures', sizeLabel: 'Folder', date: 'Android SAF', mimeType: 'Directory' }
-                  ];
+            if (!bridge) {
+              if (state.explorerRoot === 'recent') {
+                files = (state.virtualFs.downloads || []).concat(state.virtualFs.documents || []);
+              } else {
+                files = state.virtualFs[getVirtualBucketKey(state.explorerRoot)] || [];
+              }
             }
           }
 
@@ -1240,6 +1863,11 @@
           pane.className = 'explorer-files-pane ' + (state.explorerGrid ? 'grid-mode' : 'list-mode');
           toggleBtn.textContent = state.explorerGrid ? 'List View' : 'Grid View';
           pane.innerHTML = '';
+
+          if (files.length === 0) {
+            pane.innerHTML = '<div class="setting-desc" style="grid-column:1/-1;text-align:center;padding:24px">No files shown here yet. Tap <strong>Android SAF</strong> for scoped Android folder access or create a new folder.</div>';
+            return;
+          }
 
           for (var i = 0; i < files.length; i++) {
             var f = files[i];
@@ -1264,6 +1892,28 @@
                   showDetails(item);
                 }
               });
+              attachLongPressAndContext(row, function () {
+                return [
+                  { label: 'Details & Actions', action: function () { showDetails(item); } },
+                  { label: 'Rename', action: function () { showInlineRename(item); } },
+                  {
+                    label: 'Copy',
+                    action: function () {
+                      state.clipboardFile = { mode: 'copy', item: cloneObj(item), fromRoot: state.explorerRoot };
+                      refreshPasteState();
+                      showToast('Copied "' + item.name + '"');
+                    }
+                  },
+                  {
+                    label: 'Move',
+                    action: function () {
+                      state.clipboardFile = { mode: 'move', item: cloneObj(item), fromRoot: state.explorerRoot };
+                      refreshPasteState();
+                      showToast('Ready to move "' + item.name + '"');
+                    }
+                  }
+                ];
+              });
               pane.appendChild(row);
             })(f);
           }
@@ -1273,6 +1923,7 @@
           navBtns[j].addEventListener('click', function () {
             setSidebarActive(this.getAttribute('data-root'));
             detailsBar.classList.add('hidden');
+            promptArea.innerHTML = '';
             drawFiles();
           });
         }
@@ -1281,6 +1932,65 @@
           detailsBar.classList.add('hidden');
           drawFiles();
         });
+        bodyEl.querySelector('#fwExpNewFolder').addEventListener('click', function () {
+          if (state.explorerRoot === 'home' || state.explorerRoot === 'recent' || state.explorerRoot === 'apk') {
+            setSidebarActive('downloads');
+          }
+          promptArea.innerHTML =
+            '<div class="modal-prompt-bar">' +
+              '<input id="fwExpNewFldInp" type="text" class="glass-input" style="flex:1" placeholder="New folder name..." />' +
+              '<button type="button" id="fwExpNewFldCreate" class="chip-action primary">Create</button>' +
+              '<button type="button" id="fwExpNewFldCancel" class="chip-action">Cancel</button>' +
+            '</div>';
+          promptArea.querySelector('#fwExpNewFldCancel').addEventListener('click', function () { promptArea.innerHTML = ''; });
+          promptArea.querySelector('#fwExpNewFldCreate').addEventListener('click', function () {
+            var name = (promptArea.querySelector('#fwExpNewFldInp').value || '').trim();
+            if (!name) return;
+            if (bridge && typeof bridge.createFolder === 'function') {
+              var ok = !!bridge.createFolder(state.explorerRoot, name);
+              showToast(ok ? 'Folder created: ' + name : 'Folder creation requires storage permission / SAF');
+            } else {
+              var bucket = getVirtualBucketKey(state.explorerRoot);
+              state.virtualFs[bucket].unshift({
+                name: name,
+                isDirectory: true,
+                sizeLabel: 'Folder',
+                date: 'Just now',
+                path: '/virtual/' + bucket + '/' + name,
+                mimeType: 'Directory'
+              });
+              saveLocalState();
+              showToast('Created folder "' + name + '"');
+            }
+            promptArea.innerHTML = '';
+            drawFiles();
+          });
+        });
+
+        pasteBtn.addEventListener('click', function () {
+          if (!state.clipboardFile) return;
+          var clip = state.clipboardFile;
+          if (bridge && clip.item.path) {
+            var ok = clip.mode === 'move'
+              ? !!bridge.moveFile(clip.item.path, state.explorerRoot)
+              : !!bridge.copyFile(clip.item.path, state.explorerRoot);
+            showToast(ok ? (clip.mode === 'move' ? 'Moved ' : 'Copied ') + clip.item.name : 'Operation requires storage permission / SAF');
+          } else {
+            var destBucket = getVirtualBucketKey(state.explorerRoot);
+            var copyObj = cloneObj(clip.item);
+            copyObj.path = '/virtual/' + destBucket + '/' + copyObj.name;
+            state.virtualFs[destBucket].unshift(copyObj);
+            if (clip.mode === 'move' && clip.fromRoot) {
+              var srcBucket = getVirtualBucketKey(clip.fromRoot);
+              state.virtualFs[srcBucket] = (state.virtualFs[srcBucket] || []).filter(function (x) { return x.name !== clip.item.name; });
+            }
+            saveLocalState();
+            showToast((clip.mode === 'move' ? 'Moved ' : 'Pasted ') + clip.item.name);
+          }
+          if (clip.mode === 'move') state.clipboardFile = null;
+          drawFiles();
+        });
+
         toggleBtn.addEventListener('click', function () {
           state.explorerGrid = !state.explorerGrid;
           drawFiles();
@@ -1293,77 +2003,171 @@
           if (bridge && typeof bridge.openNativeFileExplorer === 'function') bridge.openNativeFileExplorer('saf');
           else showToast('Android Storage Access Framework picker runs on Android device');
         });
+        setSidebarActive(state.explorerRoot || 'home');
         drawFiles();
       }
     });
   }
 
   /* =========================================================
-   * UPGRADED FLOATING BROWSER (Tabs, ArtDroid Welcome Page, Live Web)
+   * GOOGLE & WEB BROWSER (Multi-Tab, Search, Bookmarks, History, Downloads)
    * ========================================================= */
   function normalizeUrl(raw) {
     var u = (raw || '').trim();
     if (!u || u === 'about:artdroid') return 'about:artdroid';
     if (u.indexOf('http://') === 0 || u.indexOf('https://') === 0) return u;
-    return 'https://' + u;
+    if (looksLikeUrl(u)) return 'https://' + u;
+    return 'https://www.google.com/search?q=' + encodeURIComponent(u);
+  }
+
+  function looksLikeUrl(text) {
+    return /^https?:\/\//i.test(text) || /^[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/i.test(text);
   }
 
   function extractHostTitle(url) {
-    if (url === 'about:artdroid') return 'ArtDroid — Your Desktop, Your World';
+    if (url === 'about:artdroid') return 'ArtDroid Browser';
     try {
       var m = url.match(/^https?:\/\/([^\/:?#]+)/i);
-      return m ? m[1].replace(/^www\./, '') : 'Web Window';
+      return m ? m[1].replace(/^www\./, '') : 'Web';
     } catch (e) {
-      return 'Web Window';
+      return 'Web';
     }
   }
 
   function openBrowserWindow(initialUrl, appOpt) {
     var icons = window.ArtDroidIcons || {};
     var startUrl = normalizeUrl(initialUrl || 'about:artdroid');
-    var isCustomWeb = !appOpt;
-    var winTitle = appOpt ? appOpt.label : extractHostTitle(startUrl);
+    var winTitle = appOpt ? appOpt.label : 'Browser';
     var iconHtml = appOpt ? renderIconMarkup(appOpt) : (icons.browser || icons.web);
 
     createFloatingWindow({
       title: winTitle,
       iconHtml: iconHtml,
-      width: 680,
-      height: 460,
+      width: 720,
+      height: 490,
       onRender: function (bodyEl, winObj) {
-        var tabs = [{ url: startUrl, title: extractHostTitle(startUrl) }];
+        var tabs = [{ url: startUrl, title: extractHostTitle(startUrl), history: [startUrl], histIdx: 0 }];
         var activeIdx = 0;
+        var drawerMode = null;
 
         bodyEl.innerHTML =
           '<div class="fw-browser-tabs" id="fwTabsStrip"></div>' +
           '<div class="fw-browser-bar">' +
-            '<button type="button" class="chip-action fw-url-home">Home</button>' +
-            '<input type="text" class="glass-input fw-url-inp" value="" placeholder="Search or enter website URL..." />' +
+            '<button type="button" class="chip-action fw-url-back" title="Back">&lsaquo;</button>' +
+            '<button type="button" class="chip-action fw-url-home" title="Home">Home</button>' +
+            '<input type="text" class="glass-input fw-url-inp" value="" placeholder="Search Google or enter URL..." />' +
             '<button type="button" class="chip-action primary fw-url-go">Go</button>' +
-            '<button type="button" class="chip-action fw-url-ext">External</button>' +
+            '<button type="button" class="chip-action fw-btn-bm" title="Save Bookmark">&#9733;</button>' +
+            '<button type="button" class="chip-action fw-btn-hist" title="History">History</button>' +
+            '<button type="button" class="chip-action fw-btn-dl" title="Downloads">DL</button>' +
+            '<button type="button" class="chip-action fw-url-ext" title="Open in Chrome / External">Chrome</button>' +
           '</div>' +
+          '<div id="fwBrowserDrawer" class="fw-browser-drawer hidden"></div>' +
           '<div id="fwBrowserHome" class="fw-browser-home">' +
             '<div class="fw-browser-logo">' + (icons.artdroid || '') + '</div>' +
             '<h2 class="fw-browser-title">ArtDroid</h2>' +
-            '<p class="fw-browser-sub">Your Desktop, Your World</p>' +
-            '<div class="chip-strip" style="justify-content:center">' +
-              '<button type="button" class="chip-action primary" data-bm="https://en.m.wikipedia.org/wiki/Android_(operating_system)">Wikipedia</button>' +
-              '<button type="button" class="chip-action" data-bm="https://www.openstreetmap.org">OpenStreetMap</button>' +
-              '<button type="button" class="chip-action" data-bm="https://example.org">Example.org</button>' +
+            '<p class="fw-browser-sub">Your Desktop, Your World · Powered by Google Search</p>' +
+            '<div class="fw-browser-bar" style="width:100%;max-width:420px;margin-bottom:12px">' +
+              '<input type="search" id="fwHomeGoogleInp" class="glass-input" placeholder="Search Google or enter URL..." />' +
+              '<button type="button" id="fwHomeGoogleGo" class="chip-action primary">Google</button>' +
+            '</div>' +
+            '<div class="chip-strip" style="justify-content:center;flex-wrap:wrap">' +
+              '<button type="button" class="chip-action primary" data-bm="https://www.google.com">Google</button>' +
+              '<button type="button" class="chip-action" data-bm="https://m.youtube.com">YouTube</button>' +
+              '<button type="button" class="chip-action" data-bm="https://mail.google.com">Gmail</button>' +
+              '<button type="button" class="chip-action" data-bm="https://drive.google.com">Drive</button>' +
+              '<button type="button" class="chip-action" data-bm="https://maps.google.com">Maps</button>' +
+              '<button type="button" class="chip-action" data-bm="https://en.m.wikipedia.org/wiki/Android_(operating_system)">Wikipedia</button>' +
             '</div>' +
           '</div>' +
           '<iframe class="fw-browser-frame hidden" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>';
 
         var tabsStrip = bodyEl.querySelector('#fwTabsStrip');
         var urlInp = bodyEl.querySelector('.fw-url-inp');
+        var drawer = bodyEl.querySelector('#fwBrowserDrawer');
         var homeView = bodyEl.querySelector('#fwBrowserHome');
         var frame = bodyEl.querySelector('.fw-browser-frame');
+
+        function renderDrawer() {
+          if (!drawerMode) {
+            drawer.classList.add('hidden');
+            return;
+          }
+          drawer.classList.remove('hidden');
+          var html = '<div class="row-gap" style="justify-content:space-between;margin-bottom:4px">' +
+            '<strong>' + (drawerMode === 'bookmarks' ? 'Bookmarks' : (drawerMode === 'history' ? 'Browser History' : 'Download Manager')) + '</strong>' +
+            '<button type="button" id="fwCloseDrawer" class="widget-mini-btn">Close</button>' +
+          '</div>';
+          var i;
+          if (drawerMode === 'bookmarks') {
+            for (i = 0; i < state.bookmarks.length; i++) {
+              html += '<div class="row-gap"><button type="button" class="ctx-btn" style="flex:1" data-nav="' + escapeHtml(state.bookmarks[i].url) + '">' +
+                escapeHtml(state.bookmarks[i].title) + ' <span class="file-meta">(' + escapeHtml(state.bookmarks[i].url) + ')</span></button>' +
+                '<button type="button" class="widget-mini-btn" data-del-bm="' + i + '">×</button></div>';
+            }
+          } else if (drawerMode === 'history') {
+            if (state.browserHistory.length === 0) html += '<div class="file-meta">No browsing history yet.</div>';
+            for (i = 0; i < state.browserHistory.length; i++) {
+              html += '<button type="button" class="ctx-btn" data-nav="' + escapeHtml(state.browserHistory[i].url) + '">' +
+                escapeHtml(state.browserHistory[i].title) + ' · <span class="file-meta">' + escapeHtml(state.browserHistory[i].time) + '</span></button>';
+            }
+          } else if (drawerMode === 'downloads') {
+            html += '<div class="row-gap"><input id="fwDlUrlInp" type="url" class="glass-input" placeholder="Direct file URL to download..." />' +
+              '<button type="button" id="fwDlStartBtn" class="chip-action primary">Download</button></div>';
+            if (state.downloads.length === 0) html += '<div class="file-meta">No downloads queued yet.</div>';
+            for (i = 0; i < state.downloads.length; i++) {
+              html += '<div class="file-meta">' + escapeHtml(state.downloads[i].name) + ' · ' + escapeHtml(state.downloads[i].status) + '</div>';
+            }
+          }
+          drawer.innerHTML = html;
+
+          drawer.querySelector('#fwCloseDrawer').addEventListener('click', function () {
+            drawerMode = null;
+            renderDrawer();
+          });
+          var navs = drawer.querySelectorAll('[data-nav]');
+          for (i = 0; i < navs.length; i++) {
+            navs[i].addEventListener('click', function () {
+              drawerMode = null;
+              renderDrawer();
+              navigateTo(this.getAttribute('data-nav'), true);
+            });
+          }
+          var dels = drawer.querySelectorAll('[data-del-bm]');
+          for (i = 0; i < dels.length; i++) {
+            dels[i].addEventListener('click', function () {
+              var idx = parseInt(this.getAttribute('data-del-bm'), 10);
+              state.bookmarks.splice(idx, 1);
+              saveLocalState();
+              renderDrawer();
+            });
+          }
+          var dlBtn = drawer.querySelector('#fwDlStartBtn');
+          if (dlBtn) {
+            dlBtn.addEventListener('click', function () {
+              var u = (drawer.querySelector('#fwDlUrlInp').value || '').trim();
+              if (!u) return;
+              var fname = u.split('/').pop().split('?')[0] || 'download_file';
+              var status = 'Queued';
+              if (bridge && typeof bridge.downloadWebFile === 'function') {
+                status = bridge.downloadWebFile(u, fname) ? 'Downloading to Android Downloads' : 'Failed';
+              } else {
+                status = 'Queued (Android DownloadManager runs on device)';
+              }
+              state.downloads.unshift({ name: fname, url: u, status: status });
+              saveLocalState();
+              renderDrawer();
+            });
+          }
+        }
 
         function renderTabs() {
           var html = '';
           for (var i = 0; i < tabs.length; i++) {
             html += '<button type="button" class="fw-tab-pill' + (i === activeIdx ? ' active' : '') + '" data-tab-idx="' + i + '">' +
-              escapeHtml(tabs[i].title.slice(0, 24)) + '</button>';
+              escapeHtml(tabs[i].title.slice(0, 20)) +
+              (tabs.length > 1 ? '<span class="fw-tab-close" data-close-tab="' + i + '">×</span>' : '') +
+              '</button>';
           }
           html += '<button type="button" class="fw-tab-pill" id="fwNewTabBtn">+</button>';
           tabsStrip.innerHTML = html;
@@ -1372,21 +2176,37 @@
           for (var j = 0; j < pills.length; j++) {
             pills[j].addEventListener('click', function () {
               activeIdx = parseInt(this.getAttribute('data-tab-idx'), 10);
-              navigateTo(tabs[activeIdx].url);
+              navigateTo(tabs[activeIdx].url, false);
+            });
+          }
+          var closes = tabsStrip.querySelectorAll('[data-close-tab]');
+          for (j = 0; j < closes.length; j++) {
+            closes[j].addEventListener('click', function (e) {
+              e.stopPropagation();
+              var cIdx = parseInt(this.getAttribute('data-close-tab'), 10);
+              tabs.splice(cIdx, 1);
+              if (activeIdx >= tabs.length) activeIdx = tabs.length - 1;
+              navigateTo(tabs[activeIdx].url, false);
             });
           }
           tabsStrip.querySelector('#fwNewTabBtn').addEventListener('click', function () {
-            tabs.push({ url: 'about:artdroid', title: 'New Tab' });
+            tabs.push({ url: 'about:artdroid', title: 'New Tab', history: ['about:artdroid'], histIdx: 0 });
             activeIdx = tabs.length - 1;
-            navigateTo('about:artdroid');
+            navigateTo('about:artdroid', false);
           });
         }
 
-        function navigateTo(u) {
-          var clean = normalizeUrl(u);
-          tabs[activeIdx].url = clean;
-          tabs[activeIdx].title = extractHostTitle(clean);
-          urlInp.value = clean === 'about:artdroid' ? 'https://artdroid.app' : clean;
+        function navigateTo(rawInput, pushHist) {
+          var clean = normalizeUrl(rawInput);
+          var tab = tabs[activeIdx];
+          tab.url = clean;
+          tab.title = extractHostTitle(clean);
+          if (pushHist) {
+            tab.history = tab.history.slice(0, tab.histIdx + 1);
+            tab.history.push(clean);
+            tab.histIdx = tab.history.length - 1;
+          }
+          urlInp.value = clean === 'about:artdroid' ? '' : clean;
 
           if (clean === 'about:artdroid') {
             homeView.classList.remove('hidden');
@@ -1396,54 +2216,83 @@
             homeView.classList.add('hidden');
             frame.classList.remove('hidden');
             frame.src = clean;
+
+            var now = new Date();
+            var tm = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2);
+            state.browserHistory.unshift({ title: extractHostTitle(clean), url: clean, time: tm });
+            if (state.browserHistory.length > 40) state.browserHistory.length = 40;
+            saveLocalState();
           }
 
-          if (isCustomWeb) {
-            winObj.title = extractHostTitle(clean);
-            updateFloatingWindowDom(winObj.id);
-            renderTaskbarItems();
-          }
+          winObj.title = tab.title;
+          updateFloatingWindowDom(winObj.id);
+          renderTaskbarItems();
           renderTabs();
         }
 
+        bodyEl.querySelector('.fw-url-back').addEventListener('click', function () {
+          var tab = tabs[activeIdx];
+          if (tab.histIdx > 0) {
+            tab.histIdx -= 1;
+            navigateTo(tab.history[tab.histIdx], false);
+          }
+        });
         bodyEl.querySelector('.fw-url-home').addEventListener('click', function () {
-          navigateTo('about:artdroid');
+          navigateTo('about:artdroid', true);
         });
         bodyEl.querySelector('.fw-url-go').addEventListener('click', function () {
-          var raw = (urlInp.value || '').trim();
-          if (raw === 'https://artdroid.app' || !raw) navigateTo('about:artdroid');
-          else navigateTo(raw);
+          navigateTo(urlInp.value || 'about:artdroid', true);
         });
         urlInp.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') navigateTo(urlInp.value || 'about:artdroid', true);
+        });
+        bodyEl.querySelector('#fwHomeGoogleGo').addEventListener('click', function () {
+          var q = (bodyEl.querySelector('#fwHomeGoogleInp').value || '').trim();
+          navigateTo(q || 'https://www.google.com', true);
+        });
+        bodyEl.querySelector('#fwHomeGoogleInp').addEventListener('keydown', function (e) {
           if (e.key === 'Enter') {
-            var raw = (urlInp.value || '').trim();
-            if (raw === 'https://artdroid.app' || !raw) navigateTo('about:artdroid');
-            else navigateTo(raw);
+            var q = (this.value || '').trim();
+            navigateTo(q || 'https://www.google.com', true);
           }
         });
-        bodyEl.querySelector('.fw-url-ext').addEventListener('click', function () {
-          var raw = (urlInp.value || '').trim();
-          var target = raw === 'https://artdroid.app' ? 'https://en.m.wikipedia.org/wiki/Android_(operating_system)' : normalizeUrl(raw);
-          if (bridge && typeof bridge.openUrl === 'function') bridge.openUrl(target);
-          else {
-            navigateTo(target);
-            showToast('Opened inside Floating Window (external Android browser runs on device)');
+        bodyEl.querySelector('.fw-btn-bm').addEventListener('click', function () {
+          var cur = tabs[activeIdx].url;
+          if (cur && cur !== 'about:artdroid') {
+            state.bookmarks.unshift({ title: extractHostTitle(cur), url: cur });
+            saveLocalState();
+            showToast('Bookmarked ' + extractHostTitle(cur));
           }
+          drawerMode = drawerMode === 'bookmarks' ? null : 'bookmarks';
+          renderDrawer();
+        });
+        bodyEl.querySelector('.fw-btn-hist').addEventListener('click', function () {
+          drawerMode = drawerMode === 'history' ? null : 'history';
+          renderDrawer();
+        });
+        bodyEl.querySelector('.fw-btn-dl').addEventListener('click', function () {
+          drawerMode = drawerMode === 'downloads' ? null : 'downloads';
+          renderDrawer();
+        });
+        bodyEl.querySelector('.fw-url-ext').addEventListener('click', function () {
+          var cur = tabs[activeIdx].url === 'about:artdroid' ? 'https://www.google.com' : tabs[activeIdx].url;
+          if (bridge && typeof bridge.openUrl === 'function') bridge.openUrl(cur);
+          else showToast('External Chrome launch runs on Android device');
         });
 
         var bms = bodyEl.querySelectorAll('[data-bm]');
         for (var i = 0; i < bms.length; i++) {
           bms[i].addEventListener('click', function () {
-            navigateTo(this.getAttribute('data-bm'));
+            navigateTo(this.getAttribute('data-bm'), true);
           });
         }
-        navigateTo(startUrl);
+        navigateTo(startUrl, false);
       }
     });
   }
 
   /* =========================================================
-   * SAFE ES5 ARITHMETIC PARSER & REFERENCE CALCULATOR
+   * SAFE ES5 ARITHMETIC PARSER & CALCULATOR
    * ========================================================= */
   function safeEvaluateExpr(rawExpr) {
     var s = String(rawExpr || '')
@@ -1661,7 +2510,7 @@
     var icons = window.ArtDroidIcons || {};
     var defaults = {
       gallery: { title: 'Gallery', icon: icons.gallery },
-      music: { title: 'Music', icon: icons.music },
+      music: { title: 'Music Player', icon: icons.music },
       video: { title: 'Video Player', icon: icons.video_player }
     };
     var cfg = defaults[mediaType] || defaults.gallery;
@@ -1736,28 +2585,32 @@
     });
   }
 
+  /* =========================================================
+   * CONTROL PANEL / SETTINGS WINDOW
+   * ========================================================= */
   function openSettingsWindow(appOpt) {
     var icons = window.ArtDroidIcons || {};
     createFloatingWindow({
       singletonKey: 'settings',
-      title: (appOpt && appOpt.label) || 'Settings',
+      title: (appOpt && appOpt.label) || 'Control Panel · Settings',
       iconHtml: appOpt ? renderIconMarkup(appOpt) : icons.settings,
-      width: 740,
-      height: 480,
+      width: 760,
+      height: 490,
       onRender: function (bodyEl) {
         bodyEl.innerHTML =
           '<div class="settings-body">' +
             '<aside class="settings-sidebar">' +
               '<button type="button" class="settings-nav-btn active" data-tab="personalization">Personalization</button>' +
               '<button type="button" class="settings-nav-btn" data-tab="wallpaper">Wallpaper</button>' +
-              '<button type="button" class="settings-nav-btn" data-tab="themes">Themes</button>' +
-              '<button type="button" class="settings-nav-btn" data-tab="display">Display</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="themes">Theme (Dark/Light)</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="display">Display &amp; Desktop</button>' +
               '<button type="button" class="settings-nav-btn" data-tab="taskbar">Taskbar</button>' +
-              '<button type="button" class="settings-nav-btn" data-tab="startmenu">Start Menu</button>' +
-              '<button type="button" class="settings-nav-btn" data-tab="apps">App Management</button>' +
-              '<button type="button" class="settings-nav-btn" data-tab="notifications">Notifications</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="sound">Sound</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="network">Wi-Fi &amp; Bluetooth</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="datetime">Date &amp; Time</button>' +
               '<button type="button" class="settings-nav-btn" data-tab="language">Language</button>' +
-              '<button type="button" class="settings-nav-btn" data-tab="about">About</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="apps">Apps &amp; Home Role</button>' +
+              '<button type="button" class="settings-nav-btn" data-tab="about">About ArtDroid</button>' +
             '</aside>' +
             '<div class="settings-content" id="fwSettingsContent"></div>' +
           '</div>';
@@ -1782,8 +2635,9 @@
                 '<button type="button" class="chip-action ' + (state.accent === 'cyan' ? 'active' : '') + '" data-accent="cyan">Cyber Cyan</button>' +
                 '<button type="button" class="chip-action ' + (state.accent === 'white' ? 'active' : '') + '" data-accent="white">Frost White</button>' +
               '</div></div>' +
-              '<div class="setting-card"><h3>Glass Transparency</h3>' +
-              '<label class="slider-row"><span>Opacity</span><input id="setTransparency" type="range" min="45" max="95" value="' + state.transparency + '" /><span class="slider-val">' + state.transparency + '%</span></label></div>';
+              '<div class="setting-card"><h3>Start Menu User Profile</h3>' +
+              '<input id="inpProfileName" type="text" class="glass-input" value="" />' +
+              '<div style="margin-top:8px"><button type="button" id="btnSaveProfile" class="chip-action primary">Save Profile Name</button></div></div>';
             var accentBtns = contentEl.querySelectorAll('[data-accent]');
             for (i = 0; i < accentBtns.length; i++) {
               accentBtns[i].addEventListener('click', function () {
@@ -1793,9 +2647,10 @@
                 drawSettingsPane();
               });
             }
-            contentEl.querySelector('#setTransparency').addEventListener('input', function () {
-              state.transparency = parseInt(this.value, 10);
-              saveLocalState();
+            contentEl.querySelector('#inpProfileName').value = state.userName;
+            contentEl.querySelector('#btnSaveProfile').addEventListener('click', function () {
+              var v = (contentEl.querySelector('#inpProfileName').value || '').trim();
+              if (v) { state.userName = v; saveLocalState(); updateClocksAndWidgets(); showToast('Profile updated'); }
             });
           } else if (tab === 'wallpaper') {
             var html = '<div class="setting-card"><h3>Wallpaper Collection</h3><div class="wp-picker-grid">';
@@ -1837,14 +2692,16 @@
             }
           } else if (tab === 'display') {
             contentEl.innerHTML =
-              '<div class="setting-card"><h3>Desktop Layout &amp; Performance</h3>' +
+              '<div class="setting-card"><h3>Desktop &amp; Display</h3>' +
               '<div class="toggle-row"><span>Desktop Icon Size</span><div class="row-gap">' +
                 '<button type="button" class="chip-action ' + (state.iconSize === 40 ? 'active' : '') + '" data-isize="40">Small</button>' +
                 '<button type="button" class="chip-action ' + (state.iconSize === 46 ? 'active' : '') + '" data-isize="46">Medium</button>' +
                 '<button type="button" class="chip-action ' + (state.iconSize === 54 ? 'active' : '') + '" data-isize="54">Large</button>' +
               '</div></div>' +
+              '<div class="toggle-row"><span>Show Desktop Widgets Sidebar</span><input id="chkShowWidgets" type="checkbox" ' + (state.showDesktopWidgets ? 'checked' : '') + ' /></div>' +
               '<div class="toggle-row"><span>Smooth 60FPS Animations</span><input id="chkAnim" type="checkbox" ' + (state.animations ? 'checked' : '') + ' /></div>' +
-              '<div class="toggle-row"><span>Low RAM Mode (2–3 GB optimization)</span><input id="chkLowRam" type="checkbox" ' + (state.lowRam ? 'checked' : '') + ' /></div></div>';
+              '<div class="toggle-row"><span>Low RAM Mode (API 21+ optimization)</span><input id="chkLowRam" type="checkbox" ' + (state.lowRam ? 'checked' : '') + ' /></div>' +
+              '<div style="margin-top:8px"><button type="button" id="btnSysDisp" class="chip-action">Open Android Display Settings</button></div></div>';
             var iBtns = contentEl.querySelectorAll('[data-isize]');
             for (i = 0; i < iBtns.length; i++) {
               iBtns[i].addEventListener('click', function () {
@@ -1854,31 +2711,62 @@
                 drawSettingsPane();
               });
             }
+            contentEl.querySelector('#chkShowWidgets').addEventListener('change', function () { state.showDesktopWidgets = !!this.checked; saveLocalState(); applyThemeAndPersonalization(); });
             contentEl.querySelector('#chkAnim').addEventListener('change', function () { state.animations = !!this.checked; saveLocalState(); applyThemeAndPersonalization(); });
             contentEl.querySelector('#chkLowRam').addEventListener('change', function () { state.lowRam = !!this.checked; saveLocalState(); applyThemeAndPersonalization(); });
+            contentEl.querySelector('#btnSysDisp').addEventListener('click', function () { if (bridge) bridge.openSystemSettings('display'); else showToast('Opens Android Display Settings'); });
           } else if (tab === 'taskbar') {
             contentEl.innerHTML =
               '<div class="setting-card"><h3>Taskbar Behavior</h3>' +
               '<div class="toggle-row"><span>Compact Taskbar Height</span><input id="chkTbCompact" type="checkbox" ' + (state.taskbarCompact ? 'checked' : '') + ' /></div>' +
               '<div class="toggle-row"><span>Floating Rounded Dock</span><input id="chkTbRound" type="checkbox" ' + (state.taskbarRounded ? 'checked' : '') + ' /></div>' +
-              '<div class="toggle-row"><span>Hide Taskbar</span><input id="chkTbHide" type="checkbox" ' + (state.taskbarHidden ? 'checked' : '') + ' /></div></div>';
+              '<div class="toggle-row"><span>Auto-Hide Taskbar</span><input id="chkTbHide" type="checkbox" ' + (state.taskbarHidden ? 'checked' : '') + ' /></div></div>';
             contentEl.querySelector('#chkTbCompact').addEventListener('change', function () { state.taskbarCompact = !!this.checked; saveLocalState(); applyThemeAndPersonalization(); });
             contentEl.querySelector('#chkTbRound').addEventListener('change', function () { state.taskbarRounded = !!this.checked; saveLocalState(); applyThemeAndPersonalization(); });
             contentEl.querySelector('#chkTbHide').addEventListener('change', function () { state.taskbarHidden = !!this.checked; saveLocalState(); applyThemeAndPersonalization(); });
-          } else if (tab === 'startmenu') {
+          } else if (tab === 'sound') {
             contentEl.innerHTML =
-              '<div class="setting-card"><h3>Start Menu Profile</h3>' +
-              '<input id="inpProfileName" type="text" class="glass-input" value="" />' +
-              '<div style="margin-top:10px"><button type="button" id="btnSaveProfile" class="chip-action primary">Save Profile Name</button></div></div>';
-            contentEl.querySelector('#inpProfileName').value = state.userName;
-            contentEl.querySelector('#btnSaveProfile').addEventListener('click', function () {
-              var v = (contentEl.querySelector('#inpProfileName').value || '').trim();
-              if (v) { state.userName = v; saveLocalState(); updateClocksAndWidgets(); showToast('Profile updated'); }
+              '<div class="setting-card"><h3>Sound &amp; Media Volume</h3>' +
+              '<label class="slider-row"><span>Volume</span><input id="setSoundVol" type="range" min="0" max="100" value="' + state.systemInfo.volumePct + '" /><span class="slider-val">' + state.systemInfo.volumePct + '%</span></label>' +
+              '<div style="margin-top:10px"><button type="button" id="btnOpenSysSound" class="chip-action primary">Android Sound Settings</button></div></div>';
+            contentEl.querySelector('#setSoundVol').addEventListener('input', function () {
+              var p = parseInt(this.value, 10);
+              state.systemInfo.volumePct = p;
+              updateClocksAndWidgets();
+              if (bridge && typeof bridge.setMediaVolume === 'function') bridge.setMediaVolume(p);
+            });
+            contentEl.querySelector('#btnOpenSysSound').addEventListener('click', function () {
+              if (bridge) bridge.openSystemSettings('sound'); else showToast('Opens Android Sound Settings');
+            });
+          } else if (tab === 'network') {
+            contentEl.innerHTML =
+              '<div class="setting-card"><h3>Wi-Fi &amp; Bluetooth Shortcuts</h3>' +
+              '<p class="setting-desc">Wi-Fi: ' + escapeHtml(state.systemInfo.wifiLabel) + ' · Bluetooth: ' + (state.systemInfo.bluetoothOn ? 'On' : 'Off') + '</p>' +
+              '<div class="row-gap">' +
+                '<button type="button" id="btnNetWifi" class="chip-action primary">Open Wi-Fi Panel</button>' +
+                '<button type="button" id="btnNetBt" class="chip-action">Open Bluetooth Settings</button>' +
+              '</div></div>';
+            contentEl.querySelector('#btnNetWifi').addEventListener('click', function () { if (bridge) bridge.openSystemSettings('wifi'); else showToast('Opens Android Wi-Fi Panel'); });
+            contentEl.querySelector('#btnNetBt').addEventListener('click', function () { if (bridge) bridge.openSystemSettings('bluetooth'); else showToast('Opens Android Bluetooth Settings'); });
+          } else if (tab === 'datetime') {
+            contentEl.innerHTML =
+              '<div class="setting-card"><h3>Date &amp; Time</h3>' +
+              '<p class="setting-desc">Current System Time: ' + new Date().toLocaleString() + '</p>' +
+              '<button type="button" id="btnOpenSysDt" class="chip-action primary">Android Date &amp; Time Settings</button></div>';
+            contentEl.querySelector('#btnOpenSysDt').addEventListener('click', function () {
+              if (bridge) bridge.openSystemSettings('datetime'); else showToast('Opens Android Date & Time Settings');
+            });
+          } else if (tab === 'language') {
+            contentEl.innerHTML =
+              '<div class="setting-card"><h3>System Language</h3><p class="setting-desc">Active Locale: ' + escapeHtml(state.systemInfo.locale) + '</p>' +
+              '<button type="button" id="btnOpenLocale" class="chip-action primary">Open Android Language Settings</button></div>';
+            contentEl.querySelector('#btnOpenLocale').addEventListener('click', function () {
+              if (bridge) bridge.openSystemSettings('language'); else showToast('Opens Android Language Settings');
             });
           } else if (tab === 'apps') {
             contentEl.innerHTML =
               '<div class="setting-card"><h3>Default Home Launcher &amp; Android Apps</h3>' +
-              '<p class="setting-desc">Status: ' + (state.systemInfo.isDefaultHome ? 'ArtDroid Launcher is active as default Home.' : 'Not yet set as default Android Home Launcher.') + '</p>' +
+              '<p class="setting-desc">Status: ' + (state.systemInfo.isDefaultHome ? 'ArtDroid is active as your default Android Home Launcher.' : 'Set ArtDroid as your default Home app so pressing Home returns to ArtDroid PC Desktop.') + '</p>' +
               '<div class="row-gap" style="flex-wrap:wrap">' +
                 '<button type="button" id="btnSetDefaultHomeBridge" class="chip-action primary">Set Default Home Launcher</button>' +
                 '<button type="button" id="btnOpenAndroidApps" class="chip-action">Android App Settings</button>' +
@@ -1889,28 +2777,13 @@
             contentEl.querySelector('#btnOpenAndroidApps').addEventListener('click', function () {
               if (bridge) bridge.openSystemSettings('apps'); else showToast('Runs on Android device');
             });
-          } else if (tab === 'notifications') {
-            contentEl.innerHTML =
-              '<div class="setting-card"><h3>Notification Access</h3>' +
-              '<p class="setting-desc">Status: ' + (state.systemInfo.notifAccess ? 'Granted · Live notifications enabled.' : 'Requires user approval in Android Notification Access settings.') + '</p>' +
-              '<button type="button" id="btnGrantNotifFromSettings" class="chip-action primary">Configure Notification Access</button></div>';
-            contentEl.querySelector('#btnGrantNotifFromSettings').addEventListener('click', function () {
-              if (bridge) bridge.openNotificationAccessSettings(); else showToast('Runs on Android device');
-            });
-          } else if (tab === 'language') {
-            contentEl.innerHTML =
-              '<div class="setting-card"><h3>System Language</h3><p class="setting-desc">Active Locale: ' + escapeHtml(state.systemInfo.locale) + '</p>' +
-              '<button type="button" id="btnOpenLocale" class="chip-action primary">Open Android Language Settings</button></div>';
-            contentEl.querySelector('#btnOpenLocale').addEventListener('click', function () {
-              if (bridge) bridge.openSystemSettings('language'); else showToast('Runs on Android device');
-            });
           } else if (tab === 'about') {
             contentEl.innerHTML =
-              '<div class="setting-card"><h3>ARTDROID LAUNCHER</h3>' +
+              '<div class="setting-card"><h3>ARTDROID PC LAUNCHER · HYPERDROID EDITION</h3>' +
               '<p class="setting-desc"><strong>YOUR DESKTOP, YOUR WORLD</strong><br/>' +
-              'Version 1.0.0 · Android 5.0 (API 21) to Android 15+ (API 35)<br/>' +
+              'Version 1.0.0 · Minimum Android 5.0 (API 21) to Android 15+ (API 35)<br/>' +
               'Device: ' + escapeHtml(state.systemInfo.model) + ' · Android ' + escapeHtml(state.systemInfo.release) + ' (API ' + state.systemInfo.sdkInt + ')<br/>' +
-              'Detected Apps: ' + getAllApps().length + ' · Memory: ' + state.systemInfo.availRamMb + ' MB free / ' + state.systemInfo.totalRamMb + ' MB</p></div>';
+              'Detected Apps &amp; Modules: ' + getAllApps().length + ' · Memory: ' + state.systemInfo.availRamMb + ' MB free / ' + state.systemInfo.totalRamMb + ' MB</p></div>';
           }
         }
 
@@ -1928,10 +2801,6 @@
   /* =========================================================
    * TWO-COLUMN START MENU & APP DRAWER
    * ========================================================= */
-  function looksLikeUrl(text) {
-    return /^https?:\/\//i.test(text) || /^[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/i.test(text);
-  }
-
   function renderStartMenu() {
     var queryRaw = ($('startSearchInput').value || '').trim();
     var query = queryRaw.toLowerCase();
@@ -1942,15 +2811,15 @@
     for (i = 0; i < apps.length; i++) {
       var matchQ = !query || apps[i].label.toLowerCase().indexOf(query) !== -1;
       var matchCat = state.startNav !== 'all' || state.startCategory === 'All' || apps[i].category === state.startCategory;
-      if (matchQ && matchCat) {
-        filtered.push(apps[i]);
-      }
+      if (matchQ && matchCat) filtered.push(apps[i]);
     }
 
     var urlWrap = $('startUrlLaunchWrap');
-    if (queryRaw && looksLikeUrl(queryRaw)) {
+    if (queryRaw) {
       urlWrap.classList.remove('hidden');
-      $('btnStartOpenUrl').textContent = 'Open "' + queryRaw + '" in Floating Window';
+      $('btnStartOpenUrl').textContent = looksLikeUrl(queryRaw)
+        ? 'Open "' + queryRaw + '" in Floating Browser'
+        : 'Search Google for "' + queryRaw + '"';
       $('btnStartOpenUrl').onclick = function () {
         closeAllOverlays();
         openBrowserWindow(queryRaw, null);
@@ -1990,7 +2859,7 @@
 
     var showAll = state.startAllApps || state.startNav === 'all' || query.length > 0;
     $('startPinnedTitle').textContent = query
-      ? 'Search Results (' + filtered.length + ')'
+      ? 'Matching Applications (' + filtered.length + ')'
       : (showAll ? 'All Applications (' + filtered.length + ')' : 'Pinned Applications');
     $('btnStartAllApps').textContent = showAll ? 'Pinned <' : 'View All >';
     $('startRecentHeader').classList.toggle('hidden', showAll);
@@ -2026,9 +2895,7 @@
     var apps = getAllApps();
     var usedCats = {};
     var i;
-    for (i = 0; i < apps.length; i++) {
-      usedCats[apps[i].category] = true;
-    }
+    for (i = 0; i < apps.length; i++) usedCats[apps[i].category] = true;
 
     var cats = ['All', 'Favorites', 'Recent'];
     var possible = ['Communication', 'Internet', 'Media', 'Productivity', 'Utilities', 'Other'];
@@ -2080,7 +2947,7 @@
       });
     }
 
-    $('drawerCountLabel').textContent = filtered.length + ' apps' + (bridge ? ' · Original Android PackageManager' : ' · Built-in Modules');
+    $('drawerCountLabel').textContent = filtered.length + ' apps' + (bridge ? ' · Original Android PackageManager' : ' · PC Desktop Modules');
     var grid = $('drawerAppsGrid');
     grid.innerHTML = '';
     for (i = 0; i < filtered.length; i++) {
@@ -2088,9 +2955,8 @@
         var isSel = state.selectedDrawerAppId === item.id;
         var tile = buildAppTile(item, isSel);
         tile.addEventListener('click', function () {
-          if (state.selectedDrawerAppId === item.id) {
-            launchDesktopApp(item);
-          } else {
+          if (state.selectedDrawerAppId === item.id) launchDesktopApp(item);
+          else {
             state.selectedDrawerAppId = item.id;
             updateSelectedDrawerBar(item);
             renderAppDrawer();
@@ -2129,7 +2995,7 @@
     };
     $('btnSelectedAppInfo').onclick = function () {
       if (bridge && app.pkg) bridge.openAppDetails(app.pkg);
-      else showToast(app.label + ' · Built-in functional module');
+      else showToast(app.label + ' · Built-in desktop module');
     };
   }
 
@@ -2189,7 +3055,7 @@
     $('lockScreen').classList.remove('hidden');
     $('lockSecurityHint').textContent = state.systemInfo.deviceSecure
       ? 'Android System Lock active — verify with device credentials to unlock'
-      : 'Tap Unlock to enter your desktop workspace';
+      : 'Tap Unlock to enter your PC desktop';
   }
 
   function runBootSequence() {
@@ -2204,6 +3070,18 @@
     }, 800);
   }
 
+  function openDesktopContextMenu(x, y) {
+    showContextMenu(x, y, [
+      { label: 'Refresh Desktop', action: function () { syncFromNativeBridge(); renderDesktopGrids(); renderTaskbarItems(); showToast('Desktop refreshed'); } },
+      { label: 'New Desktop Folder', action: openNewFolderModal },
+      { label: 'Add Website Shortcut', action: openNewWebShortcutModal },
+      { label: 'Change Wallpaper', action: function () { state.settingsTab = 'wallpaper'; openSettingsWindow(null); } },
+      { label: 'Display & Desktop Settings', action: function () { state.settingsTab = 'display'; openSettingsWindow(null); } },
+      { label: 'Multitasking View', action: openMultitaskingOverlay },
+      { label: 'Lock Desktop', action: showLockScreen }
+    ]);
+  }
+
   function wireEvents() {
     var icons = window.ArtDroidIcons || {};
     $('splashLogo').innerHTML = icons.artdroid || '';
@@ -2211,6 +3089,9 @@
     $('widgetWeatherSvg').innerHTML = icons.weather_sun || '';
     $('startBtnIcon').innerHTML = icons.artdroid || '';
     $('tbSearchIcon').innerHTML = icons.search || '';
+    $('tbGoogleIcon').innerHTML = icons.google || '';
+    $('tbBrowserIcon').innerHTML = icons.browser || '';
+    $('tbMultitaskIcon').innerHTML = icons.multitask || '';
     $('tbDrawerIcon').innerHTML = icons.apps || '';
     $('tbExplorerIcon').innerHTML = icons.file_manager || '';
     $('tbSettingsIcon').innerHTML = icons.settings || '';
@@ -2223,6 +3104,20 @@
       var pop = $('contextPopover');
       if (pop && !pop.classList.contains('hidden') && !pop.contains(e.target)) {
         hideContextMenu();
+      }
+    });
+
+    attachLongPressAndContext($('desktopCenterCanvas'), function (e) {
+      var x = e.clientX || (e.touches && e.touches[0] ? e.touches[0].clientX : 180);
+      var y = e.clientY || (e.touches && e.touches[0] ? e.touches[0].clientY : 160);
+      openDesktopContextMenu(x, y);
+      return [];
+    });
+
+    $('desktopCenterCanvas').addEventListener('contextmenu', function (e) {
+      if (e.target === this) {
+        e.preventDefault();
+        openDesktopContextMenu(e.clientX, e.clientY);
       }
     });
 
@@ -2245,12 +3140,7 @@
     $('btnDesktopMenuQuick').addEventListener('click', function (e) {
       e.stopPropagation();
       var r = this.getBoundingClientRect();
-      showContextMenu(r.left, r.bottom + 4, [
-        { label: 'All Applications', action: function () { $('appDrawerBackdrop').classList.remove('hidden'); renderAppDrawer(); } },
-        { label: 'Open Floating Browser', action: function () { openBrowserWindow('about:artdroid', null); } },
-        { label: 'Personalize & Wallpaper', action: function () { state.settingsTab = 'wallpaper'; openSettingsWindow(null); } },
-        { label: 'Lock Desktop', action: showLockScreen }
-      ]);
+      openDesktopContextMenu(r.left, r.bottom + 4);
     });
 
     $('btnOpenDrawerFromAllPane').addEventListener('click', function () {
@@ -2348,9 +3238,7 @@
       renderNotifications();
       $('notifBackdrop').classList.remove('hidden');
     });
-    $('wccSettingsBtn').addEventListener('click', function () {
-      openSettingsWindow(null);
-    });
+    $('wccSettingsBtn').addEventListener('click', function () { openSettingsWindow(null); });
 
     // Taskbar Controls
     $('btnTaskbarHide').addEventListener('click', function () {
@@ -2362,6 +3250,23 @@
       state.taskbarHidden = false;
       saveLocalState();
       applyThemeAndPersonalization();
+    });
+    $('btnShowDesktop').addEventListener('click', toggleShowDesktop);
+
+    $('btnTaskbarGoogle').addEventListener('click', function () {
+      closeAllOverlays();
+      openBrowserWindow('https://www.google.com', { label: 'Google Search', iconKey: 'google' });
+    });
+    $('btnTaskbarBrowser').addEventListener('click', function () {
+      closeAllOverlays();
+      openBrowserWindow('about:artdroid', { label: 'Browser', iconKey: 'browser' });
+    });
+    $('btnTaskbarMultitask').addEventListener('click', openMultitaskingOverlay);
+    $('btnCloseMultitask').addEventListener('click', closeAllOverlays);
+    $('btnCloseAllWindows').addEventListener('click', function () {
+      var copy = state.floatingWindows.slice();
+      for (var k = 0; k < copy.length; k++) closeFloatingWindow(copy[k].id);
+      openMultitaskingOverlay();
     });
 
     $('tbSearchInput').addEventListener('keydown', function (e) {
@@ -2379,7 +3284,7 @@
       }
     });
 
-    // Start Menu (2-Column Reference Navigation)
+    // Start Menu
     $('btnStartMenu').addEventListener('click', function () {
       var hidden = $('startMenuBackdrop').classList.contains('hidden');
       closeAllOverlays();
@@ -2410,13 +3315,17 @@
           state.startNav = nav;
           state.startAllApps = nav === 'all';
           renderStartMenu();
-        } else if (nav === 'widgets') {
-          closeAllOverlays();
-          setDesktopPage(0);
-          showToast('Drag widgets or use ▲/▼ arrows on the right panel to reorder');
+        } else if (nav === 'multitask') {
+          openMultitaskingOverlay();
         } else if (nav === 'explorer') {
           closeAllOverlays();
           openFileManagerWindow(null);
+        } else if (nav === 'browser') {
+          closeAllOverlays();
+          openBrowserWindow('about:artdroid', { label: 'Browser', iconKey: 'browser' });
+        } else if (nav === 'google') {
+          closeAllOverlays();
+          openBrowserWindow('https://www.google.com', { label: 'Google Search', iconKey: 'google' });
         } else if (nav === 'settings') {
           closeAllOverlays();
           state.settingsTab = 'personalization';
@@ -2448,7 +3357,6 @@
       });
     }
 
-    // App Drawer
     $('btnTaskbarDrawer').addEventListener('click', function () {
       closeAllOverlays();
       $('appDrawerBackdrop').classList.remove('hidden');
@@ -2476,7 +3384,6 @@
       openSettingsWindow(null);
     });
 
-    // Full Control Center
     $('btnControlCenter').addEventListener('click', function () {
       closeAllOverlays();
       syncFromNativeBridge();
@@ -2511,7 +3418,6 @@
     $('btnOpenLauncherSettingsFromCC').addEventListener('click', function () { closeAllOverlays(); openSettingsWindow(null); });
     $('btnOpenAndroidSettings').addEventListener('click', function () { if (bridge) bridge.openSystemSettings('main'); else showToast('Opens Android Settings'); });
 
-    // Notification Center
     $('btnNotificationCenter').addEventListener('click', function () {
       closeAllOverlays();
       syncFromNativeBridge();
@@ -2544,6 +3450,7 @@
       'notifBackdrop',
       'controlCenterBackdrop',
       'appDrawerBackdrop',
+      'multitaskBackdrop',
       'startMenuBackdrop'
     ];
     for (var i = 0; i < ids.length; i++) {

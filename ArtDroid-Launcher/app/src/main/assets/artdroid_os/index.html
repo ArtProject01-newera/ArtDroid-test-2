@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>ArtDroid Launcher — Desktop OS</title>
+  <title>ArtDroid Launcher — HyperDroid PC Desktop</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="theme-dark accent-blue">
@@ -13,15 +13,15 @@
     <div class="splash-core">
       <div id="splashLogo" class="splash-logo"></div>
       <h1 class="splash-title">ArtDroid</h1>
-      <p class="splash-slogan">Your Desktop, Your World</p>
+      <p class="splash-slogan">Your Desktop, Your World · HyperDroid PC</p>
       <div class="splash-loader">
         <div class="splash-loader-bar"></div>
       </div>
-      <div id="splashBootText" class="splash-boot-text">Preparing Desktop Workspace...</div>
+      <div id="splashBootText" class="splash-boot-text">Starting PC Desktop Environment...</div>
     </div>
   </div>
 
-  <!-- Futuristic Blue Wallpaper Layer -->
+  <!-- Futuristic Blue Desktop Wallpaper Layer -->
   <div id="wallpaperLayer" class="wallpaper-layer wp-futuristic-aurora"></div>
   <div class="wallpaper-scrim"></div>
 
@@ -34,10 +34,10 @@
     <div class="lock-center">
       <div id="lockTime" class="lock-time">14:32</div>
       <div id="lockDate" class="lock-date">Tuesday, April 22</div>
-      <div class="lock-brand-chip">ArtDroid · Your Desktop, Your World</div>
+      <div class="lock-brand-chip">ArtDroid PC · Your Desktop, Your World</div>
     </div>
     <div class="lock-bottom">
-      <p id="lockSecurityHint" class="lock-hint">Tap Unlock to enter your desktop workspace</p>
+      <p id="lockSecurityHint" class="lock-hint">Tap Unlock to enter your PC desktop</p>
       <button id="btnUnlockScreen" type="button" class="btn-unlock">
         <span class="btn-unlock-icon" id="lockUnlockIcon"></span>
         <span>Unlock Desktop</span>
@@ -45,10 +45,10 @@
     </div>
   </section>
 
-  <!-- Windows 11 Desktop Workspace -->
-  <main id="desktopShell" class="desktop-shell hidden" aria-label="ArtDroid Desktop">
+  <!-- HyperDroid PC Desktop Workspace -->
+  <main id="desktopShell" class="desktop-shell hidden" aria-label="ArtDroid PC Desktop">
     <div class="desktop-layout">
-      <!-- Left Zone: ArtDroid Brand Header + Vertical Desktop Shortcut Rail -->
+      <!-- Left Zone: Brand Header + Draggable PC Desktop Shortcuts & Folders -->
       <section class="desktop-left-zone">
         <div class="desktop-brand-header">
           <div id="topbarBrandIcon" class="desktop-brand-logo"></div>
@@ -71,12 +71,12 @@
         </div>
       </section>
 
-      <!-- Center Zone: Open Desktop Stage & All Apps View -->
-      <section class="desktop-center-zone">
+      <!-- Center Zone: Open PC Desktop Canvas & Switchable All Apps View -->
+      <section class="desktop-center-zone" id="desktopCenterCanvas">
         <div id="desktopAllAppsPane" class="desktop-all-apps-pane glass-panel hidden">
           <div class="all-apps-pane-head">
             <div>
-              <h2 class="section-heading">Installed Applications</h2>
+              <h2 class="section-heading">All Applications &amp; Web Shortcuts</h2>
               <span id="page2AppCount" class="section-meta">0 applications</span>
             </div>
             <button type="button" id="btnOpenDrawerFromAllPane" class="chip-action primary">App Drawer</button>
@@ -85,9 +85,9 @@
         </div>
       </section>
 
-      <!-- Right Zone: Rearrangeable Desktop Widgets Column -->
+      <!-- Right Zone: Rearrangeable PC Desktop Widgets Column -->
       <aside id="desktopWidgetsColumn" class="desktop-right-widgets" aria-label="Desktop Widgets">
-        <!-- Widget 1: Digital Clock & Weather -->
+        <!-- Widget 1: Clock & Weather -->
         <article class="widget-card glass-panel widget-clock-weather" data-widget-id="clock_weather" draggable="true">
           <div class="widget-cw-left">
             <div id="widgetClockTime" class="widget-clock-time">14:32</div>
@@ -110,7 +110,7 @@
           </div>
         </article>
 
-        <!-- Widget 2: Full Interactive Monthly Calendar -->
+        <!-- Widget 2: Monthly Calendar -->
         <article class="widget-card glass-panel widget-calendar-card" data-widget-id="calendar" draggable="true">
           <div class="widget-cal-head">
             <strong id="widgetCalMonthTitle" class="widget-cal-title">April 2025</strong>
@@ -127,7 +127,7 @@
           <div id="widgetCalDaysGrid" class="widget-cal-days"></div>
         </article>
 
-        <!-- Widget 3: Battery Ring + RAM + Storage Monitor -->
+        <!-- Widget 3: Battery Ring + RAM + Storage -->
         <article class="widget-card glass-panel widget-monitor-card" data-widget-id="monitor" draggable="true">
           <div class="widget-head">
             <span class="widget-label">SYSTEM MONITOR</span>
@@ -159,7 +159,7 @@
           </div>
         </article>
 
-        <!-- Widget 4: Embedded Quick Control Center Card -->
+        <!-- Widget 4: Quick Settings Control Center -->
         <article class="widget-card glass-panel widget-quick-cc" data-widget-id="quick_cc" draggable="true">
           <div class="widget-head">
             <span class="widget-label">Control Center</span>
@@ -212,7 +212,7 @@
   <!-- Show Taskbar Pill (when hidden) -->
   <button id="btnShowTaskbar" type="button" class="show-taskbar-pill glass-panel hidden">Show Taskbar</button>
 
-  <!-- Windows 11 Futuristic Blue Taskbar -->
+  <!-- Windows 11 / HyperDroid PC Taskbar -->
   <nav id="taskbar" class="taskbar glass-panel hidden" aria-label="Taskbar">
     <div class="taskbar-left">
       <button id="btnStartMenu" type="button" class="tb-start-btn" title="Start Menu" aria-label="Start Menu">
@@ -220,17 +220,26 @@
       </button>
       <div class="tb-search-pill" id="tbSearchBox">
         <span id="tbSearchIcon" class="tb-search-svg"></span>
-        <input id="tbSearchInput" type="search" class="tb-search-input" placeholder="Search apps or URL..." autocomplete="off" />
+        <input id="tbSearchInput" type="search" class="tb-search-input" placeholder="Search apps, Google, URL..." autocomplete="off" />
       </div>
+      <button id="btnTaskbarGoogle" type="button" class="tb-btn" title="Google Search" aria-label="Google Search">
+        <span id="tbGoogleIcon"></span>
+      </button>
+      <button id="btnTaskbarBrowser" type="button" class="tb-btn" title="Browser" aria-label="Browser">
+        <span id="tbBrowserIcon"></span>
+      </button>
     </div>
 
     <div class="taskbar-center">
-      <button id="btnTaskbarExplorer" type="button" class="tb-btn" title="File Manager" aria-label="File Manager">
+      <button id="btnTaskbarExplorer" type="button" class="tb-btn" title="File Explorer" aria-label="File Explorer">
         <span id="tbExplorerIcon"></span>
       </button>
       <div id="taskbarPinnedApps" class="taskbar-pinned"></div>
       <div id="taskbarRunningWindows" class="taskbar-running"></div>
-      <button id="btnTaskbarSettings" type="button" class="tb-btn" title="Settings" aria-label="Settings">
+      <button id="btnTaskbarMultitask" type="button" class="tb-btn" title="Multitasking / Recent Apps" aria-label="Multitasking">
+        <span id="tbMultitaskIcon"></span>
+      </button>
+      <button id="btnTaskbarSettings" type="button" class="tb-btn" title="Control Panel / Settings" aria-label="Settings">
         <span id="tbSettingsIcon"></span>
       </button>
       <button id="btnTaskbarDrawer" type="button" class="tb-btn" title="All Apps" aria-label="All Apps">
@@ -239,7 +248,7 @@
     </div>
 
     <div class="taskbar-right">
-      <button id="btnControlCenter" type="button" class="tb-tray-btn" title="Control Center">
+      <button id="btnControlCenter" type="button" class="tb-tray-btn" title="Quick Settings">
         <span id="tbWifiIcon" class="tray-svg"></span>
         <span id="tbVolumeIcon" class="tray-svg"></span>
         <span id="tbBatteryIcon" class="tray-svg"></span>
@@ -253,31 +262,33 @@
         <span id="tbNotifBadge" class="notif-dot hidden">0</span>
       </button>
       <button id="btnTaskbarHide" type="button" class="tb-btn tb-hide-btn" title="Hide Taskbar">&#9662;</button>
+      <button id="btnShowDesktop" type="button" class="tb-show-desktop-btn" title="Show Desktop" aria-label="Show Desktop"></button>
     </div>
   </nav>
 
-  <!-- Taskbar / App Long-Press Context Menu -->
+  <!-- Context Menu Popover -->
   <div id="contextPopover" class="context-popover glass-panel hidden" role="menu"></div>
 
-  <!-- Windows 11 Reference Two-Column Start Menu -->
+  <!-- Windows 11 Start Menu -->
   <div id="startMenuBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Start Menu">
     <div id="startMenuPanel" class="start-menu glass-panel">
       <div class="start-shell">
-        <!-- Start Left Navigation Rail -->
         <aside class="start-nav-rail">
           <div class="start-user-card">
-            <div id="startAvatar" class="start-avatar">DU</div>
+            <div id="startAvatar" class="start-avatar">U</div>
             <div class="start-user-meta">
               <div id="startUserName" class="start-user-name">User</div>
-              <div id="startDeviceSub" class="start-user-sub">Android Desktop</div>
+              <div id="startDeviceSub" class="start-user-sub">Android PC Desktop</div>
             </div>
           </div>
 
           <div class="start-rail-links">
             <button type="button" class="start-rail-btn active" data-start-nav="home">Home</button>
             <button type="button" class="start-rail-btn" data-start-nav="all">All Apps</button>
-            <button type="button" class="start-rail-btn" data-start-nav="widgets">Widgets</button>
-            <button type="button" class="start-rail-btn" data-start-nav="explorer">File Manager</button>
+            <button type="button" class="start-rail-btn" data-start-nav="multitask">Multitasking</button>
+            <button type="button" class="start-rail-btn" data-start-nav="explorer">File Explorer</button>
+            <button type="button" class="start-rail-btn" data-start-nav="browser">Browser</button>
+            <button type="button" class="start-rail-btn" data-start-nav="google">Google</button>
             <button type="button" class="start-rail-btn" data-start-nav="settings">Settings</button>
             <button type="button" class="start-rail-btn" data-start-nav="theme">Theme</button>
             <button type="button" class="start-rail-btn" data-start-nav="about">About</button>
@@ -288,15 +299,14 @@
           </div>
         </aside>
 
-        <!-- Start Right Main Content Pane -->
         <section class="start-main-pane">
           <div class="start-search-row">
-            <input id="startSearchInput" type="search" class="glass-input" placeholder="Search applications or type website URL..." autocomplete="off" />
+            <input id="startSearchInput" type="search" class="glass-input" placeholder="Search apps, Google Search, or enter URL..." autocomplete="off" />
             <button id="btnCloseStart" type="button" class="close-pill-btn">ESC</button>
           </div>
 
           <div id="startUrlLaunchWrap" class="hidden" style="margin-top:8px">
-            <button id="btnStartOpenUrl" type="button" class="chip-action primary" style="width:100%">Open Website in Floating Window</button>
+            <button id="btnStartOpenUrl" type="button" class="chip-action primary" style="width:100%">Search Google / Open URL</button>
           </div>
 
           <div id="startCategoriesStrip" class="chip-strip hidden"></div>
@@ -308,7 +318,7 @@
           <div id="startPinnedGrid" class="start-pinned-grid"></div>
 
           <div id="startRecentHeader" class="start-section-header">
-            <span>Recently Opened</span>
+            <span>Recommended Apps</span>
           </div>
           <div id="startRecentGrid" class="start-recent-grid"></div>
         </section>
@@ -320,6 +330,32 @@
         <button type="button" class="power-item" data-power="home">Default Android Home Setup</button>
         <button type="button" class="power-item" data-power="display">Android Display &amp; Sleep</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Multitasking / Task Switcher & Recent Apps Overlay -->
+  <div id="multitaskBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Multitasking">
+    <div class="window-panel glass-panel" style="max-width:780px">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">Multitasking &amp; Task Switcher</h2>
+          <div id="multitaskSub" class="window-sub">Manage open windows, recent apps, and Android background tasks</div>
+        </div>
+        <div class="row-gap">
+          <button id="btnCloseAllWindows" type="button" class="chip-action">Close All Windows</button>
+          <button id="btnCloseMultitask" type="button" class="close-pill-btn">Close</button>
+        </div>
+      </div>
+
+      <div class="start-section-header" style="margin-top:0">
+        <span>Open Floating Windows</span>
+      </div>
+      <div id="multitaskWindowsGrid" class="multitask-grid"></div>
+
+      <div class="start-section-header">
+        <span>Recent &amp; Background Android Apps</span>
+      </div>
+      <div id="multitaskRecentGrid" class="multitask-recent-list"></div>
     </div>
   </div>
 
@@ -336,7 +372,7 @@
 
       <div class="drawer-controls">
         <div class="drawer-search-sort-row">
-          <input id="drawerSearchInput" type="search" class="glass-input" placeholder="Search apps by original name..." autocomplete="off" />
+          <input id="drawerSearchInput" type="search" class="glass-input" placeholder="Search apps or web shortcuts..." autocomplete="off" />
           <div class="drawer-sort-pills">
             <button type="button" class="chip-action active" data-sort="az">A–Z</button>
             <button type="button" class="chip-action" data-sort="recent">Recent</button>
@@ -365,10 +401,10 @@
   </div>
 
   <!-- Control Center Full Panel -->
-  <div id="controlCenterBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Control Center">
+  <div id="controlCenterBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Quick Settings">
     <div class="control-center glass-panel">
       <div class="window-header">
-        <h2 class="window-title">Control Center</h2>
+        <h2 class="window-title">Quick Settings</h2>
         <button id="btnCloseControlCenter" type="button" class="close-pill-btn">Close</button>
       </div>
 
@@ -422,7 +458,7 @@
         </p>
         <div class="perm-actions">
           <button type="button" id="btnGrantNotifAccess" class="chip-action primary">Notification Access</button>
-          <button type="button" id="btnOpenLauncherSettingsFromCC" class="chip-action">Launcher Settings</button>
+          <button type="button" id="btnOpenLauncherSettingsFromCC" class="chip-action">Control Panel</button>
           <button type="button" id="btnOpenAndroidSettings" class="chip-action">Android Settings</button>
         </div>
       </div>

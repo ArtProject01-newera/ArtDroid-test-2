@@ -1,5 +1,6 @@
 package com.artdroid.launcher
 
+import android.app.DownloadManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -9,6 +10,8 @@ import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
 import android.provider.AlarmClock
+import android.provider.ContactsContract
+import android.provider.MediaStore
 import android.provider.Settings
 import android.util.LruCache
 import android.graphics.drawable.Drawable
@@ -291,6 +294,12 @@ class AppRepository(private val context: Context) {
         if (hasResolvable(Intent(AlarmClock.ACTION_SHOW_ALARMS))) roles.add("clock")
         if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_GALLERY))) roles.add("gallery")
         if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC))) roles.add("music")
+        if (hasResolvable(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))) roles.add("camera")
+        if (hasResolvable(Intent(Intent.ACTION_VIEW, ContactsContract.Contacts.CONTENT_URI))) roles.add("contacts")
+        if (hasResolvable(Intent(Intent.ACTION_DIAL))) roles.add("phone")
+        if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING))) roles.add("messages")
+        if (hasResolvable(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))) roles.add("downloads")
+        if (pm.getLaunchIntentForPackage("com.android.vending") != null) roles.add("playstore")
         if (hasResolvable(Intent(Settings.ACTION_SETTINGS))) roles.add("settings")
 
         for (app in apps) {
@@ -313,6 +322,9 @@ class AppRepository(private val context: Context) {
             if (text.contains("photos") || text.contains("gallery") || text.contains("galeri") || text.contains("album")) {
                 roles.add("gallery")
             }
+            if (text.contains("camera") || text.contains("kamera")) {
+                roles.add("camera")
+            }
             if (text.contains("music") || text.contains("musik") || text.contains("spotify") || text.contains("phonograph")) {
                 roles.add("music")
             }
@@ -321,6 +333,21 @@ class AppRepository(private val context: Context) {
             }
             if (text.contains("keep") || text.contains("notes") || text.contains("notepad") || text.contains("catatan")) {
                 roles.add("notes")
+            }
+            if (text.contains("contacts") || text.contains("kontak")) {
+                roles.add("contacts")
+            }
+            if (text.contains("dialer") || app.label.equals("Phone", ignoreCase = true) || app.label.equals("Telepon", ignoreCase = true)) {
+                roles.add("phone")
+            }
+            if (text.contains("messaging") || text.contains("mms") || app.label.equals("Messages", ignoreCase = true) || app.label.equals("Pesan", ignoreCase = true)) {
+                roles.add("messages")
+            }
+            if (text.contains("downloads") || app.label.equals("Unduhan", ignoreCase = true)) {
+                roles.add("downloads")
+            }
+            if (app.packageName == "com.android.vending" || text.contains("play store")) {
+                roles.add("playstore")
             }
             if (app.packageName == "com.android.settings" || text.contains("settings") || app.label.equals("Setelan", ignoreCase = true)) {
                 roles.add("settings")

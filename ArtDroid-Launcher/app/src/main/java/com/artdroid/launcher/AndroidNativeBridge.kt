@@ -21,7 +21,6 @@ import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import android.os.SystemClock
-import android.provider.MediaStore
 import android.provider.Settings
 import android.text.format.Formatter
 import android.util.Base64
@@ -36,7 +35,6 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -57,6 +55,8 @@ class AndroidNativeBridge(
     private val iconBase64Cache = LruCache<String, String>(if (isLowRam) 96 else 200)
     private val dateFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
     private val timeFormat = SimpleDateFormat("HH:mm", Locale.getDefault())
+    private val fileManager = HyperDroidFileManager(context)
+    private val systemManager = HyperDroidSystemManager(context)
 
     @JavascriptInterface
     fun getSystemSnapshotJson(): String {
@@ -269,65 +269,37 @@ class AndroidNativeBridge(
 
     @JavascriptInterface
     fun listFilesJson(rootKey: String): String {
-        val arr = JSONArray()
+        return fileManager.listFilesJson(rootKey)
+    }
 
-        if (rootKey == "apk") {
-            @Suppress("DEPRECATION")
-            val dirs = listOfNotNull(
-                runCatching { Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) }.getOrNull(),
-                runCatching { Environment.getExternalStorageDirectory() }.getOrNull()
-            )
-            val apks = ArrayList<File>()
-            for (d in dirs) {
-                val found = runCatching { d.listFiles()?.toList() }.getOrNull().orEmpty()
-                    .filter { it.isFile && it.name.lowercase(Locale.getDefault()).endsWith(".apk") }
-                apks.addAll(found)
-            }
-            for (f in apks.distinctBy { it.absolutePath }.take(40)) {
-                val obj = JSONObject()
-                obj.put("name", f.name)
-                obj.put("isDirectory", false)
-                obj.put("sizeLabel", Formatter.formatShortFileSize(context, f.length()))
-                obj.put("date", dateFormat.format(Date(f.lastModified())))
-                obj.put("path", f.absolutePath)
-                obj.put("mimeType", "application/vnd.android.package-archive")
-                arr.put(obj)
-            }
-            return arr.toString()
-        }
+    @JavascriptInterface
+    fun createFolder(parentRootOrPath: String, folderName: String): Boolean {
+        return fileManager.createFolder(parentRootOrPath, folderName)
+    }
 
-        val dir: File? = runCatching {
-            @Suppress("DEPRECATION")
-            when (rootKey) {
-                "downloads" -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-                "documents" -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-                "pictures" -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
-                "music" -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
-                "videos" -> Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES)
-                else -> Environment.getExternalStorageDirectory()
-            }
-        }.getOrNull()
+    @JavascriptInterface
+    fun renameFile(sourcePath: String, newName: String): Boolean {
+        return fileManager.renameItem(sourcePath, newName)
+    }
 
-        val children = runCatching { dir?.listFiles()?.toList() }.getOrNull().orEmpty()
-        val sorted = children
-            .filter { !it.name.startsWith(".") }
-            .sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase(Locale.getDefault()) })
-            .take(60)
+    @JavascriptInterface
+    fun copyFile(sourcePath: String, destRootOrPath: String): Boolean {
+        return fileManager.copyItem(sourcePath, destRootOrPath)
+    }
 
-        for (f in sorted) {
-            val obj = JSONObject()
-            obj.put("name", f.name)
-            obj.put("isDirectory", f.isDirectory)
-            obj.put(
-                "sizeLabel",
-                if (f.isDirectory) "Folder" else Formatter.formatShortFileSize(context, f.length())
-            )
-            obj.put("date", dateFormat.format(Date(f.lastModified())))
-            obj.put("path", f.absolutePath)
-            obj.put("mimeType", if (f.isDirectory) "Directory" else "File")
-            arr.put(obj)
-        }
-        return arr.toString()
+    @JavascriptInterface
+    fun moveFile(sourcePath: String, destRootOrPath: String): Boolean {
+        return fileManager.moveItem(sourcePath, destRootOrPath)
+    }
+
+    @JavascriptInterface
+    fun deleteFile(targetPath: String): Boolean {
+        return fileManager.deleteItem(targetPath)
+    }
+
+    @JavascriptInterface
+    fun openLocalFile(filePath: String): Boolean {
+        return fileManager.openLocalFile(filePath)
     }
 
     @JavascriptInterface
@@ -368,24 +340,22 @@ class AndroidNativeBridge(
 
     @JavascriptInterface
     fun launchAppRole(role: String): Boolean {
-        val intent: Intent? = when (role) {
-            "browser" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_BROWSER)
-            "gallery" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_GALLERY)
-            "music" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC)
-            "camera" -> Intent(MediaStore.ACTION_IMAGE_CAPTURE)
-            "calculator" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALCULATOR)
-            "calendar" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
-            "messages" -> Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MESSAGING)
-            "phone" -> Intent(Intent.ACTION_DIAL)
-            "playstore" -> Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=${context.packageName}"))
-            else -> null
-        }
-        if (intent == null) return false
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return runCatching {
-            context.startActivity(intent)
-            true
-        }.getOrDefault(false)
+        return systemManager.launchRole(role)
+    }
+
+    @JavascriptInterface
+    fun isPackageInstalled(packageName: String): Boolean {
+        return systemManager.isPackageInstalled(packageName)
+    }
+
+    @JavascriptInterface
+    fun downloadWebFile(url: String, fileName: String): Boolean {
+        return systemManager.enqueueDownload(url, fileName)
+    }
+
+    @JavascriptInterface
+    fun getRunningProcessesJson(): String {
+        return systemManager.getRunningProcessesJson()
     }
 
     @JavascriptInterface
@@ -423,6 +393,8 @@ class AndroidNativeBridge(
             } else {
                 Intent(Settings.ACTION_SOUND_SETTINGS)
             }
+            "sound" -> Intent(Settings.ACTION_SOUND_SETTINGS)
+            "datetime" -> Intent(Settings.ACTION_DATE_SETTINGS)
             "battery" -> CompatHelper.createBatterySettingsIntent()
             "display" -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
             "apps" -> Intent(Settings.ACTION_APPLICATION_SETTINGS)

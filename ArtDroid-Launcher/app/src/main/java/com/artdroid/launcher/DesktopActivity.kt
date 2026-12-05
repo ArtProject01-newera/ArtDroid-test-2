@@ -170,6 +170,15 @@ class DesktopActivity : AppCompatActivity() {
                     syncWebDesktopOs()
                 }
             }
+            webView.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
+                val fileName = android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType)
+                val ok = HyperDroidSystemManager(this).enqueueDownload(url, fileName)
+                Toast.makeText(
+                    this,
+                    if (ok) "Downloading $fileName..." else "Unable to start download",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
             webView.addJavascriptInterface(bridge, "ArtDroidBridge")
             webView.loadUrl("file:///android_asset/artdroid_os/index.html")
         }.onFailure {

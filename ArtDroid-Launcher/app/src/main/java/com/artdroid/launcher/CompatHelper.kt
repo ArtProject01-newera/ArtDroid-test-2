@@ -39,8 +39,9 @@ object CompatHelper {
         isLandscape: Boolean,
         kind: ResponsiveGridKind
     ): Int {
-        val isLargeTablet = smallestWidthDp >= 720 || screenWidthDp >= 840
-        val isTablet = smallestWidthDp >= 600 || screenWidthDp >= 600
+        val effectiveSw = if (smallestWidthDp > 0) smallestWidthDp else screenWidthDp
+        val isLargeTablet = effectiveSw >= 720
+        val isTablet = effectiveSw >= 600
         val isCompactPhone = screenWidthDp in 1..359
 
         return when (kind) {
@@ -92,7 +93,8 @@ object CompatHelper {
 
     fun isTablet(context: Context): Boolean {
         val cfg = context.resources.configuration
-        return cfg.smallestScreenWidthDp >= 600 || cfg.screenWidthDp >= 600
+        val sw = if (cfg.smallestScreenWidthDp > 0) cfg.smallestScreenWidthDp else cfg.screenWidthDp
+        return sw >= 600
     }
 
     /**

@@ -111,8 +111,8 @@ class TaskbarView @JvmOverloads constructor(
         val density = resources.displayMetrics.density
         val baseColor = when (settings.taskbarStyle) {
             TaskbarStyle.LIGHT -> Color.parseColor("#F3F6FA")
-            TaskbarStyle.DARK -> Color.parseColor("#181C24")
-            TaskbarStyle.TRANSPARENT -> Color.parseColor("#10141C")
+            TaskbarStyle.DARK -> Color.parseColor("#0B1A3A")
+            TaskbarStyle.TRANSPARENT -> Color.parseColor("#091632")
         }
 
         val alphaRatio = if (settings.taskbarStyle == TaskbarStyle.TRANSPARENT) {

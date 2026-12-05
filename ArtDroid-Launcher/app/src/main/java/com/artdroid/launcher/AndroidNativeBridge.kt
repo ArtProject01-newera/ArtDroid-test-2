@@ -100,7 +100,10 @@ class AndroidNativeBridge(
         val statFs = runCatching { StatFs(dataDir.path) }.getOrNull()
         val freeBytes = statFs?.availableBytes ?: 0L
         val totalBytes = statFs?.totalBytes ?: 0L
+        val usedBytes = (totalBytes - freeBytes).coerceAtLeast(0L)
+        val storageUsedPct = if (totalBytes > 0L) ((usedBytes * 100L) / totalBytes).toInt().coerceIn(0, 100) else 40
         val freeStr = if (freeBytes > 0) Formatter.formatShortFileSize(context, freeBytes) else "N/A"
+        val usedStr = if (totalBytes > 0) Formatter.formatShortFileSize(context, usedBytes) else "N/A"
         val totalStr = if (totalBytes > 0) Formatter.formatShortFileSize(context, totalBytes) else "N/A"
 
         val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -112,6 +115,15 @@ class AndroidNativeBridge(
             Settings.System.getInt(context.contentResolver, Settings.System.SCREEN_BRIGHTNESS)
         }.getOrDefault(180)
         val brightnessPct = ((brightnessRaw.coerceIn(0, 255) * 100) / 255).coerceIn(10, 100)
+
+        val dndOn = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            runCatching {
+                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? android.app.NotificationManager
+                nm != null && nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALL
+            }.getOrDefault(false)
+        } else {
+            false
+        }
 
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
         val deviceSecure = if (km != null) {
@@ -136,10 +148,13 @@ class AndroidNativeBridge(
         obj.put("wifiLabel", netLabel)
         obj.put("bluetoothOn", btEnabled)
         obj.put("airplaneOn", airplaneOn)
+        obj.put("dndOn", dndOn)
         obj.put("availRamMb", availMb)
         obj.put("totalRamMb", totalMb)
         obj.put("storageFree", freeStr)
+        obj.put("storageUsed", usedStr)
         obj.put("storageTotal", totalStr)
+        obj.put("storageUsedPct", storageUsedPct)
         obj.put("volumePct", volumePct)
         obj.put("brightnessPct", brightnessPct)
         obj.put("isLowRamDevice", isLowRam)
@@ -254,6 +269,33 @@ class AndroidNativeBridge(
 
     @JavascriptInterface
     fun listFilesJson(rootKey: String): String {
+        val arr = JSONArray()
+
+        if (rootKey == "apk") {
+            @Suppress("DEPRECATION")
+            val dirs = listOfNotNull(
+                runCatching { Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS) }.getOrNull(),
+                runCatching { Environment.getExternalStorageDirectory() }.getOrNull()
+            )
+            val apks = ArrayList<File>()
+            for (d in dirs) {
+                val found = runCatching { d.listFiles()?.toList() }.getOrNull().orEmpty()
+                    .filter { it.isFile && it.name.lowercase(Locale.getDefault()).endsWith(".apk") }
+                apks.addAll(found)
+            }
+            for (f in apks.distinctBy { it.absolutePath }.take(40)) {
+                val obj = JSONObject()
+                obj.put("name", f.name)
+                obj.put("isDirectory", false)
+                obj.put("sizeLabel", Formatter.formatShortFileSize(context, f.length()))
+                obj.put("date", dateFormat.format(Date(f.lastModified())))
+                obj.put("path", f.absolutePath)
+                obj.put("mimeType", "application/vnd.android.package-archive")
+                arr.put(obj)
+            }
+            return arr.toString()
+        }
+
         val dir: File? = runCatching {
             @Suppress("DEPRECATION")
             when (rootKey) {
@@ -266,7 +308,6 @@ class AndroidNativeBridge(
             }
         }.getOrNull()
 
-        val arr = JSONArray()
         val children = runCatching { dir?.listFiles()?.toList() }.getOrNull().orEmpty()
         val sorted = children
             .filter { !it.name.startsWith(".") }
@@ -282,6 +323,8 @@ class AndroidNativeBridge(
                 if (f.isDirectory) "Folder" else Formatter.formatShortFileSize(context, f.length())
             )
             obj.put("date", dateFormat.format(Date(f.lastModified())))
+            obj.put("path", f.absolutePath)
+            obj.put("mimeType", if (f.isDirectory) "Directory" else "File")
             arr.put(obj)
         }
         return arr.toString()
@@ -375,6 +418,11 @@ class AndroidNativeBridge(
             }
             "bluetooth" -> Intent(Settings.ACTION_BLUETOOTH_SETTINGS)
             "airplane" -> Intent(Settings.ACTION_AIRPLANE_MODE_SETTINGS)
+            "dnd" -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            } else {
+                Intent(Settings.ACTION_SOUND_SETTINGS)
+            }
             "battery" -> CompatHelper.createBatterySettingsIntent()
             "display" -> Intent(Settings.ACTION_DISPLAY_SETTINGS)
             "apps" -> Intent(Settings.ACTION_APPLICATION_SETTINGS)

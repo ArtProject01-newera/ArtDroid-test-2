@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import android.net.Uri
 import android.os.Build
+import android.provider.AlarmClock
 import android.provider.Settings
 import android.util.LruCache
 import android.graphics.drawable.Drawable
@@ -70,7 +71,7 @@ class AppRepository(private val context: Context) {
                 if (!seenPackages.add(key)) continue
 
                 val label = info.loadLabel(pm)?.toString()?.trim().orEmpty().ifEmpty { pkg }
-                val icon = loadCachedIcon(pkg, activityInfo.applicationInfo, forceRefreshIcons)
+                val icon = loadCachedIcon(key, info, activityInfo.applicationInfo, forceRefreshIcons)
                 val pinned = pinnedMap[pkg]
                 val category = resolveCategory(activityInfo.applicationInfo, pkg, label)
 
@@ -95,26 +96,42 @@ class AppRepository(private val context: Context) {
         }
 
     private fun loadCachedIcon(
-        packageName: String,
+        cacheKey: String,
+        resolveInfo: ResolveInfo,
         applicationInfo: ApplicationInfo?,
         forceRefresh: Boolean
     ): Drawable? {
         if (!forceRefresh) {
-            iconCache.get(packageName)?.let { return it }
+            iconCache.get(cacheKey)?.let { return it }
         }
-        val drawable = runCatching {
-            if (applicationInfo != null) pm.getApplicationIcon(applicationInfo)
-            else pm.getApplicationIcon(packageName)
-        }.getOrNull()
+        val drawable = runCatching { resolveInfo.loadIcon(pm) }.getOrNull()
+            ?: runCatching {
+                if (applicationInfo != null) pm.getApplicationIcon(applicationInfo)
+                else null
+            }.getOrNull()
         if (drawable != null) {
-            iconCache.put(packageName, drawable)
+            iconCache.put(cacheKey, drawable)
         }
         return drawable
     }
 
     fun getIconForPackage(packageName: String): Drawable? {
         iconCache.get(packageName)?.let { return it }
-        val drawable = runCatching { pm.getApplicationIcon(packageName) }.getOrNull()
+        val launchIntent = pm.getLaunchIntentForPackage(packageName)
+        val resolveDrawable = if (launchIntent != null) {
+            runCatching {
+                val ri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    pm.resolveActivity(launchIntent, PackageManager.ResolveInfoFlags.of(0))
+                } else {
+                    @Suppress("DEPRECATION")
+                    pm.resolveActivity(launchIntent, 0)
+                }
+                ri?.loadIcon(pm)
+            }.getOrNull()
+        } else {
+            null
+        }
+        val drawable = resolveDrawable ?: runCatching { pm.getApplicationIcon(packageName) }.getOrNull()
         if (drawable != null) iconCache.put(packageName, drawable)
         return drawable
     }
@@ -225,6 +242,93 @@ class AppRepository(private val context: Context) {
         )
     }
 
+    suspend fun toggleDesktopPin(
+        packageName: String,
+        activityName: String,
+        label: String
+    ): Boolean = withContext(Dispatchers.IO) {
+        val existing = desktopDao.getAll().firstOrNull { it.packageName == packageName }
+        if (existing != null) {
+            desktopDao.deleteById(existing.id)
+            false
+        } else {
+            val nextIndex = desktopDao.count()
+            desktopDao.insert(
+                DesktopItem(
+                    title = label,
+                    packageName = packageName,
+                    activityName = activityName,
+                    itemType = DesktopItemType.APP_SHORTCUT,
+                    gridX = nextIndex % 4,
+                    gridY = nextIndex / 4
+                )
+            )
+            true
+        }
+    }
+
+    /**
+     * Detects which core utility roles already have a native installed Android app
+     * so built-in fallback apps do not duplicate existing device applications.
+     */
+    fun detectInstalledFunctionalRoles(apps: List<AppInfo>): Set<String> {
+        val roles = HashSet<String>()
+
+        fun hasResolvable(intent: Intent): Boolean {
+            val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                pm.resolveActivity(intent, PackageManager.ResolveInfoFlags.of(PackageManager.MATCH_DEFAULT_ONLY.toLong()))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+            }
+            val pkg = resolved?.activityInfo?.packageName
+            return !pkg.isNullOrBlank() && pkg != context.packageName
+        }
+
+        if (hasResolvable(Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")))) roles.add("browser")
+        if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALCULATOR))) roles.add("calculator")
+        if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR))) roles.add("calendar")
+        if (hasResolvable(Intent(AlarmClock.ACTION_SHOW_ALARMS))) roles.add("clock")
+        if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_GALLERY))) roles.add("gallery")
+        if (hasResolvable(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_MUSIC))) roles.add("music")
+        if (hasResolvable(Intent(Settings.ACTION_SETTINGS))) roles.add("settings")
+
+        for (app in apps) {
+            val text = "${app.packageName} ${app.label}".lowercase()
+            if (text.contains("documentsui") || text.contains("filemanager") || text.contains("file manager") || text.contains("myfiles") || app.label.equals("Files", ignoreCase = true)) {
+                roles.add("file_manager")
+            }
+            if (text.contains("chrome") || text.contains("browser") || text.contains("firefox") || text.contains("opera") || text.contains("brave") || text.contains("edge")) {
+                roles.add("browser")
+            }
+            if (text.contains("calc") || text.contains("kalkulator")) {
+                roles.add("calculator")
+            }
+            if (text.contains("calendar") || text.contains("kalender")) {
+                roles.add("calendar")
+            }
+            if (text.contains("deskclock") || text.contains("alarm") || text.contains("clock") || app.label.equals("Jam", ignoreCase = true)) {
+                roles.add("clock")
+            }
+            if (text.contains("photos") || text.contains("gallery") || text.contains("galeri") || text.contains("album")) {
+                roles.add("gallery")
+            }
+            if (text.contains("music") || text.contains("musik") || text.contains("spotify") || text.contains("phonograph")) {
+                roles.add("music")
+            }
+            if (text.contains("videoplayer") || text.contains("video player") || text.contains("vlc") || text.contains("mxtech")) {
+                roles.add("video_player")
+            }
+            if (text.contains("keep") || text.contains("notes") || text.contains("notepad") || text.contains("catatan")) {
+                roles.add("notes")
+            }
+            if (app.packageName == "com.android.settings" || text.contains("settings") || app.label.equals("Setelan", ignoreCase = true)) {
+                roles.add("settings")
+            }
+        }
+        return roles
+    }
+
     suspend fun createDesktopFolder(title: String, childPackages: List<String> = emptyList()) =
         withContext(Dispatchers.IO) {
             val count = desktopDao.count()
@@ -243,7 +347,7 @@ class AppRepository(private val context: Context) {
         if (desktopDao.count() == 0) {
             desktopDao.insert(
                 DesktopItem(
-                    title = "File Explorer",
+                    title = "File Manager",
                     itemType = DesktopItemType.SYSTEM_EXPLORER,
                     gridX = 0,
                     gridY = 0

@@ -162,7 +162,7 @@ object WallpaperManager {
         }
     }
 
-    private fun decodeSampledBitmapFromResource(
+    fun decodeSampledBitmapFromResource(
         context: Context,
         resId: Int,
         reqWidth: Int,

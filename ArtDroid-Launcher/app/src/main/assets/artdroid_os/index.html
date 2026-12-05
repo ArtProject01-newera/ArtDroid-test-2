@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>ARTDROID LAUNCHER — Desktop OS</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="theme-dark accent-blue">
+  <!-- Splash / Boot Screen -->
+  <div id="splashScreen" class="splash-screen" role="status" aria-label="ArtDroid Launcher Booting">
+    <div class="splash-glow"></div>
+    <div class="splash-core">
+      <div id="splashLogo" class="splash-logo"></div>
+      <h1 class="splash-title">ARTDROID LAUNCHER</h1>
+      <p class="splash-slogan">YOUR DESKTOP, YOUR WORLD</p>
+      <div class="splash-loader">
+        <div class="splash-loader-bar"></div>
+      </div>
+      <div id="splashBootText" class="splash-boot-text">Detecting Installed Android Apps...</div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Wallpaper Layer -->
+  <div id="wallpaperLayer" class="wallpaper-layer wp-futuristic-aurora"></div>
+  <div class="wallpaper-scrim"></div>
+
+  <!-- Lock Screen -->
+  <section id="lockScreen" class="lock-screen hidden" aria-label="Lock Screen">
+    <div class="lock-top-bar">
+      <span id="lockNetworkPill" class="lock-pill">Wi-Fi</span>
+      <span id="lockBatteryPill" class="lock-pill">100%</span>
+    </div>
+    <div class="lock-center">
+      <div id="lockTime" class="lock-time">12:00</div>
+      <div id="lockDate" class="lock-date">Friday, December 5</div>
+      <div class="lock-brand-chip">ARTDROID LAUNCHER</div>
+    </div>
+    <div class="lock-bottom">
+      <p id="lockSecurityHint" class="lock-hint">Tap Unlock to enter your desktop workspace</p>
+      <button id="btnUnlockScreen" type="button" class="btn-unlock">
+        <span class="btn-unlock-icon" id="lockUnlockIcon"></span>
+        <span>Unlock Desktop</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Desktop / Home Screen Workspace -->
+  <main id="desktopShell" class="desktop-shell hidden" aria-label="Desktop Workspace">
+    <!-- Top Status & Workspace Switcher Bar -->
+    <header class="desktop-topbar glass-panel">
+      <div class="topbar-left">
+        <div id="topbarBrandIcon" class="topbar-brand-icon"></div>
+        <div class="topbar-meta">
+          <div class="topbar-title">Desktop</div>
+          <div id="topbarSystemInfo" class="topbar-sub">API 21–35 · Ready</div>
+        </div>
+      </div>
+      <div class="topbar-pages" role="tablist" aria-label="Desktop Pages">
+        <button type="button" class="page-tab active" data-page="0">Workspace</button>
+        <button type="button" class="page-tab" data-page="1">All Apps</button>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnOpenWebWindowTop" type="button" class="icon-chip-btn" title="Open Website in Floating Window">+ Web</button>
+        <button id="btnLockFromTop" type="button" class="icon-chip-btn" title="Lock Screen">Lock</button>
+        <button id="btnTopPersonalize" type="button" class="icon-chip-btn" title="Personalize">Theme</button>
+      </div>
+    </header>
+
+    <!-- Swipeable / Switchable Desktop Pages -->
+    <div id="desktopViewport" class="desktop-viewport">
+      <div id="desktopTrack" class="desktop-track">
+        <!-- Page 0: Widgets + Pinned & Favorite Shortcuts -->
+        <section class="desktop-page" data-page-index="0">
+          <div class="widgets-grid" id="widgetsGrid">
+            <article class="widget-card glass-panel widget-clock" id="widgetClock">
+              <div class="widget-label">CLOCK &amp; DATE</div>
+              <div id="widgetClockTime" class="widget-clock-time">12:00</div>
+              <div id="widgetClockDate" class="widget-clock-date">Fri, Dec 5</div>
+            </article>
+
+            <article class="widget-card glass-panel" id="widgetWeather">
+              <div class="widget-head">
+                <span class="widget-label">WEATHER</span>
+                <button type="button" class="widget-mini-btn" id="btnEditWeather">Edit</button>
+              </div>
+              <div id="widgetWeatherValue" class="widget-big-value">Local Sky</div>
+              <div id="widgetWeatherSub" class="widget-sub">Tap Edit to set city</div>
+            </article>
+
+            <article class="widget-card glass-panel" id="widgetCalendar" role="button" tabindex="0">
+              <div class="widget-label">CALENDAR</div>
+              <div id="widgetCalDay" class="widget-big-value">5 December</div>
+              <div id="widgetCalSub" class="widget-sub">Tap to open Calendar</div>
+            </article>
+
+            <article class="widget-card glass-panel" id="widgetBattery">
+              <div class="widget-label">BATTERY</div>
+              <div id="widgetBatteryPct" class="widget-big-value">100%</div>
+              <div class="widget-bar"><div id="widgetBatteryFill" class="widget-bar-fill" style="width:100%"></div></div>
+              <div id="widgetBatteryStatus" class="widget-sub">On Battery</div>
+            </article>
+
+            <article class="widget-card glass-panel" id="widgetRam">
+              <div class="widget-label">MEMORY (RAM)</div>
+              <div id="widgetRamValue" class="widget-big-value">-- MB</div>
+              <div class="widget-bar"><div id="widgetRamFill" class="widget-bar-fill accent-purple-fill" style="width:45%"></div></div>
+              <div id="widgetRamSub" class="widget-sub">Low RAM Ready</div>
+            </article>
+
+            <article class="widget-card glass-panel" id="widgetMusic">
+              <div class="widget-label">MUSIC</div>
+              <div id="widgetMusicTitle" class="widget-big-value">Media Controller</div>
+              <div class="widget-media-controls">
+                <button type="button" class="media-btn" id="btnMusicPrev" aria-label="Previous Track">&#9664;&#9664;</button>
+                <button type="button" class="media-btn primary" id="btnMusicPlay" aria-label="Play or Pause">&#9654; / &#10074;&#10074;</button>
+                <button type="button" class="media-btn" id="btnMusicNext" aria-label="Next Track">&#9654;&#9654;</button>
+              </div>
+            </article>
+
+            <article class="widget-card glass-panel" id="widgetDevice">
+              <div class="widget-label">DEVICE INFO</div>
+              <div id="widgetDeviceModel" class="widget-big-value">Android Device</div>
+              <div id="widgetDeviceMeta" class="widget-sub">API 21+ · Internal Storage</div>
+            </article>
+          </div>
+
+          <div class="section-heading-row">
+            <h2 class="section-heading">Desktop Apps</h2>
+            <button type="button" id="btnOpenDrawerFromDesktop" class="text-link-btn">App Drawer &rsaquo;</button>
+          </div>
+          <div id="desktopShortcutsGrid" class="desktop-icons-grid"></div>
+        </section>
+
+        <!-- Page 1: Full Installed Apps (A-Z, Real Names & Original Icons) -->
+        <section class="desktop-page" data-page-index="1">
+          <div class="section-heading-row">
+            <h2 class="section-heading">Installed Applications</h2>
+            <span id="page2AppCount" class="section-meta">0 applications</span>
+          </div>
+          <div id="desktopPage2Grid" class="desktop-icons-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <div class="page-dots" aria-hidden="true">
+      <span class="dot active" data-page="0"></span>
+      <span class="dot" data-page="1"></span>
+    </div>
+  </main>
+
+  <!-- Dynamic Multi-Window Floating Window Layer -->
+  <div id="floatingWindowsLayer" class="floating-windows-layer" aria-live="polite"></div>
+
+  <!-- Floating Show Taskbar Pill -->
+  <button id="btnShowTaskbar" type="button" class="show-taskbar-pill glass-panel hidden">Show Taskbar</button>
+
+  <!-- Taskbar -->
+  <nav id="taskbar" class="taskbar glass-panel hidden" aria-label="Taskbar">
+    <div class="taskbar-left">
+      <button id="btnTaskbarHide" type="button" class="tb-btn tb-hide-btn" title="Hide Taskbar">&#9662;</button>
+      <div id="taskbarPinnedApps" class="taskbar-pinned"></div>
+      <div id="taskbarRunningWindows" class="taskbar-running"></div>
+    </div>
+
+    <div class="taskbar-center">
+      <button id="btnStartMenu" type="button" class="tb-start-btn" title="Start Menu" aria-label="Start Menu">
+        <span id="startBtnIcon"></span>
+      </button>
+      <button id="btnTaskbarSearch" type="button" class="tb-btn" title="Search Apps" aria-label="Search Apps">
+        <span id="tbSearchIcon"></span>
+      </button>
+      <button id="btnTaskbarDrawer" type="button" class="tb-btn" title="App Drawer" aria-label="App Drawer">
+        <span id="tbDrawerIcon"></span>
+      </button>
+      <button id="btnTaskbarExplorer" type="button" class="tb-btn" title="File Manager" aria-label="File Manager">
+        <span id="tbExplorerIcon"></span>
+      </button>
+      <button id="btnTaskbarSettings" type="button" class="tb-btn" title="Settings" aria-label="Settings">
+        <span id="tbSettingsIcon"></span>
+      </button>
+    </div>
+
+    <div class="taskbar-right">
+      <button id="btnControlCenter" type="button" class="tb-tray-btn" title="Control Center">
+        <span id="tbWifiIcon" class="tray-svg"></span>
+        <span id="tbBatteryIcon" class="tray-svg"></span>
+        <span id="tbBatteryText" class="tray-pct">100%</span>
+      </button>
+      <button id="btnNotificationCenter" type="button" class="tb-tray-btn tb-clock-btn" title="Notifications &amp; Clock">
+        <span id="tbClockWrap" class="tb-clock-wrap">
+          <span id="tbTime" class="tb-time">12:00</span>
+          <span id="tbDate" class="tb-date">05/12/26</span>
+        </span>
+        <span id="tbNotifBadge" class="notif-dot hidden">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Start Menu -->
+  <div id="startMenuBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Start Menu">
+    <div id="startMenuPanel" class="start-menu glass-panel">
+      <div class="start-profile-row">
+        <div class="start-user">
+          <div id="startAvatar" class="start-avatar">DU</div>
+          <div>
+            <div id="startUserName" class="start-user-name">Desktop User</div>
+            <div id="startDeviceSub" class="start-user-sub">Android Desktop Session</div>
+          </div>
+        </div>
+        <button id="btnCloseStart" type="button" class="close-pill-btn">ESC</button>
+      </div>
+
+      <div class="start-search-wrap">
+        <input id="startSearchInput" type="search" class="glass-input" placeholder="Search apps or type a URL (e.g. wikipedia.org)..." autocomplete="off" />
+      </div>
+
+      <div id="startUrlLaunchWrap" class="hidden" style="margin-top:8px">
+        <button id="btnStartOpenUrl" type="button" class="chip-action primary" style="width:100%">Open Website in Floating Window</button>
+      </div>
+
+      <div class="start-section-header">
+        <span id="startPinnedTitle">Pinned Applications</span>
+        <button id="btnStartAllApps" type="button" class="text-link-btn">All Apps &rsaquo;</button>
+      </div>
+      <div id="startPinnedGrid" class="start-pinned-grid"></div>
+
+      <div id="startRecentHeader" class="start-section-header">
+        <span>Recently Opened</span>
+      </div>
+      <div id="startRecentGrid" class="start-recommended-grid"></div>
+
+      <div class="start-footer">
+        <button id="btnStartOpenSettings" type="button" class="footer-action-btn">Settings</button>
+        <button id="btnStartPower" type="button" class="footer-action-btn power-btn">Power</button>
+      </div>
+
+      <div id="startPowerMenu" class="power-popover glass-panel hidden">
+        <button type="button" class="power-item" data-power="lock">Lock Screen</button>
+        <button type="button" class="power-item" data-power="reboot">Restart Boot Animation</button>
+        <button type="button" class="power-item" data-power="home">Default Android Home Setup</button>
+        <button type="button" class="power-item" data-power="display">Android Display &amp; Sleep</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Drawer Overlay -->
+  <div id="appDrawerBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="App Drawer">
+    <div class="window-panel glass-panel drawer-panel">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">App Drawer</h2>
+          <div id="drawerCountLabel" class="window-sub">Loading applications...</div>
+        </div>
+        <button id="btnCloseDrawer" type="button" class="close-pill-btn">Close</button>
+      </div>
+
+      <div class="drawer-controls">
+        <div class="drawer-search-sort-row">
+          <input id="drawerSearchInput" type="search" class="glass-input" placeholder="Search apps by original name..." autocomplete="off" />
+          <div class="drawer-sort-pills">
+            <button type="button" class="chip-action active" data-sort="az">A–Z</button>
+            <button type="button" class="chip-action" data-sort="recent">Recent</button>
+            <button type="button" class="chip-action" data-sort="favorites">Favorites</button>
+          </div>
+        </div>
+        <div id="drawerCategories" class="chip-strip"></div>
+      </div>
+
+      <div id="drawerSelectedBar" class="selected-app-bar hidden">
+        <div class="selected-app-head">
+          <span id="selectedAppIcon" class="selected-app-mini-icon"></span>
+          <span id="selectedAppTitle" class="selected-app-title">Selected App</span>
+        </div>
+        <div class="selected-app-actions">
+          <button type="button" id="btnSelectedLaunch" class="chip-action primary">Open</button>
+          <button type="button" id="btnSelectedFavorite" class="chip-action">Favorite</button>
+          <button type="button" id="btnSelectedPinDesktop" class="chip-action">Pin Desktop</button>
+          <button type="button" id="btnSelectedPinTaskbar" class="chip-action">Pin Taskbar</button>
+          <button type="button" id="btnSelectedAppInfo" class="chip-action">App Info</button>
+        </div>
+      </div>
+
+      <div id="drawerAppsGrid" class="drawer-apps-grid"></div>
+    </div>
+  </div>
+
+  <!-- Control Center -->
+  <div id="controlCenterBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Control Center">
+    <div class="control-center glass-panel">
+      <div class="window-header">
+        <h2 class="window-title">Control Center</h2>
+        <button id="btnCloseControlCenter" type="button" class="close-pill-btn">Close</button>
+      </div>
+
+      <div class="cc-tiles-grid">
+        <button type="button" class="cc-tile" id="ccWifiTile">
+          <span class="cc-tile-title">Wi-Fi</span>
+          <span class="cc-tile-sub" id="ccWifiStatus">Checking...</span>
+        </button>
+        <button type="button" class="cc-tile" id="ccBluetoothTile">
+          <span class="cc-tile-title">Bluetooth</span>
+          <span class="cc-tile-sub" id="ccBluetoothStatus">Checking...</span>
+        </button>
+        <button type="button" class="cc-tile" id="ccAirplaneTile">
+          <span class="cc-tile-title">Airplane Mode</span>
+          <span class="cc-tile-sub" id="ccAirplaneStatus">Off</span>
+        </button>
+        <button type="button" class="cc-tile" id="ccDarkModeTile">
+          <span class="cc-tile-title">Dark Mode</span>
+          <span class="cc-tile-sub" id="ccDarkModeStatus">Active</span>
+        </button>
+        <button type="button" class="cc-tile" id="ccBatterySaverTile">
+          <span class="cc-tile-title">Battery Saver</span>
+          <span class="cc-tile-sub" id="ccBatterySaverStatus">Power Settings</span>
+        </button>
+        <button type="button" class="cc-tile" id="ccNotifCenterTile">
+          <span class="cc-tile-title">Notifications</span>
+          <span class="cc-tile-sub" id="ccNotifStatus">Open Center</span>
+        </button>
+      </div>
+
+      <div class="cc-sliders">
+        <label class="slider-row">
+          <span>Brightness</span>
+          <input id="ccBrightnessRange" type="range" min="20" max="100" value="85" />
+          <span id="ccBrightnessVal" class="slider-val">85%</span>
+        </label>
+        <div class="slider-hint-row">
+          <button type="button" id="btnOpenDisplaySettings" class="text-link-btn">Open Android Display Settings</button>
+        </div>
+        <label class="slider-row">
+          <span>Media Volume</span>
+          <input id="ccVolumeRange" type="range" min="0" max="100" value="65" />
+          <span id="ccVolumeVal" class="slider-val">65%</span>
+        </label>
+      </div>
+
+      <div id="ccPermissionCard" class="permission-guide-card">
+        <div class="perm-title">Android System Permissions &amp; Bridge</div>
+        <p id="ccPermissionText" class="perm-body">
+          Special Android controls (Notification Center &amp; Storage Access Framework) require explicit user approval in Android System Settings.
+        </p>
+        <div class="perm-actions">
+          <button type="button" id="btnGrantNotifAccess" class="chip-action primary">Enable Notification Access</button>
+          <button type="button" id="btnOpenAndroidSettings" class="chip-action">System Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Center -->
+  <div id="notifBackdrop" class="overlay-backdrop hidden" role="dialog" aria-modal="true" aria-label="Notification Center">
+    <div class="control-center glass-panel">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">Notification Center</h2>
+          <div id="notifDateLabel" class="window-sub">Today</div>
+        </div>
+        <div class="row-gap">
+          <button id="btnClearAllNotifs" type="button" class="chip-action">Clear All</button>
+          <button id="btnCloseNotifCenter" type="button" class="close-pill-btn">Close</button>
+        </div>
+      </div>
+
+      <div id="notifPermPrompt" class="permission-guide-card hidden">
+        <div class="perm-title">Notification Access Required</div>
+        <p class="perm-body">Allow ArtDroid Launcher in Android Notification Access settings to view and dismiss live system notifications.</p>
+        <button id="btnOpenNotifPerm" type="button" class="chip-action primary">Open Notification Access</button>
+      </div>
+
+      <div id="notifList" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- Brightness Overlay & Toast -->
+  <div id="brightnessDimmer" class="brightness-dimmer"></div>
+  <div id="toastBanner" class="toast-banner glass-panel hidden"></div>
+
+  <script src="icons.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

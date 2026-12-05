@@ -36,7 +36,15 @@ function categorizeFile(relPath: string): ProjectFileNode['category'] {
     return 'gradle';
   }
   const ext = path.extname(relPath).toLowerCase();
-  if (BINARY_EXTENSIONS.has(ext)) return 'asset';
+  if (
+    BINARY_EXTENSIONS.has(ext) ||
+    ext === '.html' ||
+    ext === '.css' ||
+    ext === '.js' ||
+    ext === '.svg'
+  ) {
+    return 'asset';
+  }
   return 'docs';
 }
 
@@ -73,6 +81,10 @@ function walkProjectFiles(dir: string, rootDir: string, acc: ProjectFileNode[] =
 
 async function startServer() {
   const app = express();
+  const webOsAssetsDir = path.join(ANDROID_PROJECT_DIR, 'app/src/main/assets/artdroid_os');
+  if (fs.existsSync(webOsAssetsDir)) {
+    app.use('/artdroid-os', express.static(webOsAssetsDir));
+  }
 
   app.get('/api/project/tree', (_req, res) => {
     try {

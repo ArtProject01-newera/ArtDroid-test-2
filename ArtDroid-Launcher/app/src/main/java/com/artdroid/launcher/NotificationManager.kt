@@ -143,9 +143,15 @@ object NotificationManager {
             binding.btnClearAll.visibility = View.GONE
         }
 
-        val adapter = NotificationAdapter(
+        lateinit var adapter: NotificationAdapter
+        adapter = NotificationAdapter(
             onClear = { item ->
                 ArtDroidNotificationListener.instance?.clearSingle(item.key)
+                val remaining = _notifications.value.filterNot { it.key == item.key }
+                _notifications.value = remaining
+                adapter.submitList(remaining)
+                binding.tvEmptyNotifications.visibility =
+                    if (hasAccess && remaining.isEmpty()) View.VISIBLE else View.GONE
             },
             onOpenApp = { item ->
                 dialog.dismiss()

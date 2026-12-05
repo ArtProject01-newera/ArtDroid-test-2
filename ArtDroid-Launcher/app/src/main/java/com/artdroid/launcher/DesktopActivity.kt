@@ -1,12 +1,17 @@
 package com.artdroid.launcher
 
+import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.ActivityManager
+import android.app.KeyguardManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Configuration
+import android.graphics.Color
 import android.os.BatteryManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,9 +19,13 @@ import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
@@ -56,6 +65,19 @@ class DesktopActivity : AppCompatActivity() {
     private lateinit var widgetAdapter: WidgetAdapter
     private var currentGridColumns = 4
     private var isTaskbarHidden = false
+    private var isWebOsReady = false
+    private lateinit var nativeBridge: AndroidNativeBridge
+
+    private val confirmCredentialLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            binding.webDesktopOs.evaluateJavascript(
+                "if(window.onArtDroidSystemUnlocked){window.onArtDroidSystemUnlocked();}",
+                null
+            )
+        }
+    }
 
     private val handler = Handler(Looper.getMainLooper())
     private val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -64,6 +86,7 @@ class DesktopActivity : AppCompatActivity() {
     private val statusTick = object : Runnable {
         override fun run() {
             updateDesktopStatusStrip()
+            syncWebDesktopOs()
             handler.postDelayed(this, 15_000L)
         }
     }
@@ -72,6 +95,7 @@ class DesktopActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             updateDesktopStatusStrip()
             binding.taskbarView.updateClockAndTray()
+            syncWebDesktopOs()
         }
     }
 
@@ -83,6 +107,13 @@ class DesktopActivity : AppCompatActivity() {
         // Disable back navigation leaving the launcher when acting as Home screen
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (binding.webDesktopOs.visibility == View.VISIBLE && isWebOsReady) {
+                    binding.webDesktopOs.evaluateJavascript(
+                        "if(window.onArtDroidBackPressed){window.onArtDroidBackPressed();}",
+                        null
+                    )
+                    return
+                }
                 if (isTaskbarHidden) {
                     toggleTaskbarVisibility(false)
                 }
@@ -94,7 +125,95 @@ class DesktopActivity : AppCompatActivity() {
         setupWidgetsRail()
         setupTaskbar()
         setupDesktopActions()
+        setupDesktopOsWebView()
         observeViewModel()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private fun setupDesktopOsWebView() {
+        val bridge = AndroidNativeBridge(
+            context = this,
+            viewModel = viewModel,
+            onRequestSystemUnlock = { runOnUiThread { requestAndroidCredentialUnlock() } },
+            onOpenDefaultHome = {
+                runOnUiThread { startActivity(Intent(this, MainActivity::class.java)) }
+            },
+            onOpenNativeExplorer = {
+                runOnUiThread { startActivity(Intent(this, FileExplorerActivity::class.java)) }
+            },
+            onOpenNativeSettings = {
+                runOnUiThread { startActivity(Intent(this, SettingsActivity::class.java)) }
+            }
+        )
+        nativeBridge = bridge
+
+        runCatching {
+            val webView = binding.webDesktopOs
+            webView.setBackgroundColor(Color.BLACK)
+            webView.overScrollMode = View.OVER_SCROLL_NEVER
+            with(webView.settings) {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                allowFileAccess = true
+                useWideViewPort = true
+                loadWithOverviewMode = true
+                setSupportZoom(false)
+                builtInZoomControls = false
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                }
+            }
+            webView.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    isWebOsReady = true
+                    syncWebDesktopOs()
+                }
+            }
+            webView.addJavascriptInterface(bridge, "ArtDroidBridge")
+            webView.loadUrl("file:///android_asset/artdroid_os/index.html")
+        }.onFailure {
+            isWebOsReady = false
+            binding.webDesktopOs.visibility = View.GONE
+        }
+    }
+
+    private fun requestAndroidCredentialUnlock() {
+        val km = getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager
+        val isSecure = if (km != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) km.isDeviceSecure
+            else @Suppress("DEPRECATION") km.isKeyguardSecure
+        } else {
+            false
+        }
+
+        if (isSecure && km != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            @Suppress("DEPRECATION")
+            val intent = km.createConfirmDeviceCredentialIntent(
+                getString(R.string.app_name),
+                "Verify your device lock to unlock ArtDroid Desktop"
+            )
+            if (intent != null) {
+                val launched = runCatching {
+                    confirmCredentialLauncher.launch(intent)
+                    true
+                }.getOrDefault(false)
+                if (launched) return
+            }
+        }
+
+        binding.webDesktopOs.evaluateJavascript(
+            "if(window.onArtDroidSystemUnlocked){window.onArtDroidSystemUnlocked();}",
+            null
+        )
+    }
+
+    private fun syncWebDesktopOs() {
+        if (!isWebOsReady || binding.webDesktopOs.visibility != View.VISIBLE) return
+        binding.webDesktopOs.evaluateJavascript(
+            "if(window.onArtDroidNativeSync){window.onArtDroidNativeSync();}",
+            null
+        )
     }
 
     private fun setupEdgeToEdgeInsets() {
@@ -123,6 +242,12 @@ class DesktopActivity : AppCompatActivity() {
                 lp.bottomMargin = baseBottomMargin + insets.bottom
                 binding.btnShowHiddenTaskbar.layoutParams = lp
             }
+            binding.webDesktopOs.setPadding(
+                insets.left,
+                insets.top,
+                insets.right,
+                insets.bottom
+            )
             windowInsets
         }
         ViewCompat.requestApplyInsets(binding.desktopCanvas)
@@ -138,12 +263,21 @@ class DesktopActivity : AppCompatActivity() {
             IntentFilter(Intent.ACTION_BATTERY_CHANGED)
         )
         handler.post(statusTick)
+        syncWebDesktopOs()
     }
 
     override fun onPause() {
         super.onPause()
         handler.removeCallbacks(statusTick)
         runCatching { unregisterReceiver(batteryReceiver) }
+    }
+
+    override fun onDestroy() {
+        runCatching {
+            binding.webDesktopOs.removeJavascriptInterface("ArtDroidBridge")
+            binding.webDesktopOs.destroy()
+        }
+        super.onDestroy()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -274,6 +408,7 @@ class DesktopActivity : AppCompatActivity() {
             val fallbackRecent = if (taskbarPinned.isNotEmpty()) taskbarPinned
             else apps.filter { it.lastUsedTimestamp > 0L }.sortedByDescending { it.lastUsedTimestamp }
             binding.taskbarView.submitPinnedApps(fallbackRecent)
+            syncWebDesktopOs()
         }
 
         viewModel.settings.observe(this) { settings ->

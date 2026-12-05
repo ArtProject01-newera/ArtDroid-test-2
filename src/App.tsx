@@ -5,13 +5,19 @@ import {
   Download,
   FileCode2,
   FolderGit2,
+  Maximize2,
+  Minimize2,
+  Monitor,
+  RotateCcw,
   Search,
   Smartphone,
+  Tablet,
   Terminal,
 } from 'lucide-react';
 
-type NavTab = 'overview' | 'source' | 'wallpapers' | 'guide';
-type CategoryFilter = 'all' | 'kotlin' | 'xml' | 'gradle' | 'docs' | 'asset';
+type NavTab = 'live' | 'overview' | 'source' | 'wallpapers' | 'guide';
+type CategoryFilter = 'all' | 'kotlin' | 'xml' | 'gradle' | 'asset' | 'docs';
+type PreviewViewport = 'phone-portrait' | 'phone-landscape' | 'tablet' | 'full';
 
 interface ProjectFileNode {
   path: string;
@@ -38,19 +44,19 @@ const KEY_MODULES = [
     summary: 'Registers MAIN, HOME, and DEFAULT intent filters and routes Home presses cleanly to DesktopActivity.',
   },
   {
-    title: 'Windows 11 Desktop Workspace',
+    title: 'Futuristic Desktop OS Surface',
+    path: 'app/src/main/assets/artdroid_os/index.html',
+    summary: 'ES5-safe glassmorphic Desktop OS UI with Splash, Lock Screen, 7 widgets, Start Menu, Control Center & SAF Explorer.',
+  },
+  {
+    title: 'Android Native WebView Bridge',
+    path: 'app/src/main/java/com/artdroid/launcher/AndroidNativeBridge.kt',
+    summary: 'Exposes real installed apps, battery/RAM/network telemetry, SAF files, volume, and Keyguard unlock to the UI.',
+  },
+  {
+    title: 'Desktop Workspace & Fallback',
     path: 'app/src/main/java/com/artdroid/launcher/DesktopActivity.kt',
-    summary: 'Responsive portrait/landscape/tablet grid, drag-and-drop shortcut persistence, folders, and 8 widgets.',
-  },
-  {
-    title: 'Centered Windows Taskbar',
-    path: 'app/src/main/java/com/artdroid/launcher/TaskbarView.kt',
-    summary: 'Start trigger, search, app drawer, File Explorer, Settings, Recent switcher, and live system tray.',
-  },
-  {
-    title: 'Storage Access Framework Explorer',
-    path: 'app/src/main/java/com/artdroid/launcher/FileExplorerActivity.kt',
-    summary: 'Navigates Internal, Downloads, Documents, Media, and SAF trees with Grid/List toggle and rename.',
+    summary: 'Hosts the ArtDroid Desktop OS WebView with Edge-to-Edge insets, Keyguard unlock, and native RecyclerView fallback.',
   },
   {
     title: 'PackageManager App Repository',
@@ -95,7 +101,10 @@ function formatBytes(bytes: number): string {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<NavTab>('overview');
+  const [activeTab, setActiveTab] = useState<NavTab>('live');
+  const [previewViewport, setPreviewViewport] = useState<PreviewViewport>('tablet');
+  const [previewFullscreen, setPreviewFullscreen] = useState(false);
+  const [previewKey, setPreviewKey] = useState(0);
   const [files, setFiles] = useState<ProjectFileNode[]>([]);
   const [summary, setSummary] = useState<ProjectSummary | null>(null);
   const [loadingTree, setLoadingTree] = useState(true);
@@ -104,7 +113,7 @@ export default function App() {
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPath, setSelectedPath] = useState<string>(
-    'app/src/main/java/com/artdroid/launcher/DesktopActivity.kt'
+    'app/src/main/java/com/artdroid/launcher/AndroidNativeBridge.kt'
   );
   const [fileContent, setFileContent] = useState<string>('');
   const [fileIsBinary, setFileIsBinary] = useState(false);
@@ -211,6 +220,17 @@ export default function App() {
         <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
           <button
             type="button"
+            onClick={() => setActiveTab('live')}
+            className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors ${
+              activeTab === 'live'
+                ? 'text-slate-900 border-b-2 border-blue-600'
+                : 'hover:text-slate-900'
+            }`}
+          >
+            Live OS Preview
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('overview')}
             className={`whitespace-nowrap shrink-0 pb-0.5 transition-colors ${
               activeTab === 'overview'
@@ -269,7 +289,7 @@ export default function App() {
 
       {/* Mobile Tab Bar */}
       <div className="md:hidden flex items-center gap-2 px-4 py-2 bg-white border-b border-slate-200 overflow-x-auto">
-        {(['overview', 'source', 'wallpapers', 'guide'] as NavTab[]).map((tab) => (
+        {(['live', 'overview', 'source', 'wallpapers', 'guide'] as NavTab[]).map((tab) => (
           <button
             key={tab}
             type="button"
@@ -280,7 +300,9 @@ export default function App() {
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            {tab === 'overview'
+            {tab === 'live'
+              ? 'Live OS'
+              : tab === 'overview'
               ? 'Overview'
               : tab === 'source'
               ? 'Source Tree'
@@ -293,6 +315,134 @@ export default function App() {
 
       {/* Main Content */}
       <main className="flex-1 max-w-[1360px] w-full mx-auto px-6 py-8">
+        {activeTab === 'live' && (
+          <div className={previewFullscreen ? 'fixed inset-0 z-50 bg-slate-950 flex flex-col p-4' : 'space-y-4'}>
+            <div className="bg-white border border-slate-200 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-semibold text-slate-900 font-display">
+                  ArtDroid Launcher — Interactive OS Preview
+                </span>
+                <span className="text-xs text-slate-500 hidden sm:inline">
+                  Original Android App Icons · Floating Windows · Start Menu · Control Center · SAF File Manager
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('phone-portrait')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                      previewViewport === 'phone-portrait'
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    Phone
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('phone-landscape')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                      previewViewport === 'phone-landscape'
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Smartphone className="w-3.5 h-3.5 rotate-90" />
+                    Landscape
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('tablet')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                      previewViewport === 'tablet'
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Tablet className="w-3.5 h-3.5" />
+                    Tablet
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewViewport('full')}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors ${
+                      previewViewport === 'full'
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    <Monitor className="w-3.5 h-3.5" />
+                    Full
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewKey((k) => k + 1)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Reboot
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPreviewFullscreen((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 rounded-lg transition-colors"
+                >
+                  {previewFullscreen ? (
+                    <>
+                      <Minimize2 className="w-3.5 h-3.5" />
+                      Exit Fullscreen
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      Fullscreen
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 bg-slate-950 border border-slate-800 rounded-2xl p-4 sm:p-6 flex items-center justify-center overflow-auto min-h-[700px]">
+              <div
+                className="bg-black rounded-[24px] border border-slate-700 shadow-2xl overflow-hidden transition-all duration-300"
+                style={{
+                  width:
+                    previewViewport === 'phone-portrait'
+                      ? '390px'
+                      : previewViewport === 'phone-landscape'
+                      ? '844px'
+                      : previewViewport === 'tablet'
+                      ? '960px'
+                      : '100%',
+                  height:
+                    previewViewport === 'phone-portrait'
+                      ? '780px'
+                      : previewViewport === 'phone-landscape'
+                      ? '410px'
+                      : previewViewport === 'tablet'
+                      ? '660px'
+                      : previewFullscreen
+                      ? 'calc(100vh - 120px)'
+                      : '720px',
+                  maxWidth: '100%',
+                }}
+              >
+                <iframe
+                  key={previewKey}
+                  src="/artdroid-os/index.html"
+                  title="ArtDroid Launcher OS Interactive Preview"
+                  className="w-full h-full border-0"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'overview' && (
           <div className="space-y-8">
             <section className="bg-white border border-slate-200 rounded-xl p-8">
@@ -424,7 +574,7 @@ export default function App() {
                   />
                 </div>
                 <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
-                  {(['all', 'kotlin', 'xml', 'gradle', 'docs'] as CategoryFilter[]).map((cat) => (
+                  {(['all', 'kotlin', 'xml', 'asset', 'gradle', 'docs'] as CategoryFilter[]).map((cat) => (
                     <button
                       key={cat}
                       type="button"
@@ -441,6 +591,8 @@ export default function App() {
                         ? 'Kotlin'
                         : cat === 'xml'
                         ? 'XML'
+                        : cat === 'asset'
+                        ? 'OS UI'
                         : cat === 'gradle'
                         ? 'Gradle/CI'
                         : 'Docs'}

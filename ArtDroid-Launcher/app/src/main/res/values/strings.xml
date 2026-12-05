@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">ArtDroid Launcher</string>
-    <string name="app_slogan">YOUR PHONE. YOUR DESKTOP. YOUR WORLD.</string>
+    <string name="app_slogan">YOUR DESKTOP, YOUR WORLD</string>
     <string name="notification_listener_label">ArtDroid Notification Center</string>
     <string name="status_default_home_active">Active · ArtDroid is your default Home Launcher</string>
     <string name="status_default_home_inactive">Not Set · Tap below to choose ArtDroid as default Home</string>

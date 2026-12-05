@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.artdroid.launcher.WallpaperManager
 import com.artdroid.launcher.WallpaperPreset
 import com.artdroid.launcher.databinding.ItemWallpaperPresetBinding
 
@@ -43,7 +44,17 @@ class WallpaperAdapter(
     inner class PresetHolder(private val binding: ItemWallpaperPresetBinding) :
         RecyclerView.ViewHolder(binding.root) {
         fun bind(preset: WallpaperPreset) {
-            binding.ivWallpaperThumb.setImageResource(preset.drawableResId)
+            val thumb = WallpaperManager.decodeSampledBitmapFromResource(
+                binding.root.context,
+                preset.drawableResId,
+                320,
+                180
+            )
+            if (thumb != null) {
+                binding.ivWallpaperThumb.setImageBitmap(thumb)
+            } else {
+                binding.ivWallpaperThumb.setImageResource(preset.drawableResId)
+            }
             binding.tvWallpaperTitle.text = preset.title
             binding.viewWallpaperActiveBadge.visibility =
                 if (preset.key == selectedKey) View.VISIBLE else View.GONE
